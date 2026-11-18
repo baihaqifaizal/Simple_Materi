@@ -99,3 +99,34 @@ describe("GET /api/guru", () => {
     expect(body.gurus[0].subdomainUrl).toBe("https://agus.manurhidma.my.id");
   });
 });
+
+describe("DELETE /api/guru/:id", () => {
+  it("menghapus folder dan record DNS", async () => {
+    fs.mkdirSync(path.join(guruDir, "agus"), { recursive: true });
+
+    const res = await fetch(`${base}/api/guru/agus`, { method: "DELETE" });
+
+    expect(res.status).toBe(200);
+    expect(fs.existsSync(path.join(guruDir, "agus"))).toBe(false);
+    expect(dns.removeSubdomain).toHaveBeenCalledWith("agus");
+  });
+
+  it("guru tidak ada tidak memanggil DNS", async () => {
+    const res = await fetch(`${base}/api/guru/tidakada`, { method: "DELETE" });
+
+    expect(res.status).toBe(404);
+    expect(dns.removeSubdomain).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/subdomain/sync", () => {
+  it("memastikan DNS untuk semua folder guru", async () => {
+    fs.mkdirSync(path.join(guruDir, "agus"), { recursive: true });
+    fs.mkdirSync(path.join(guruDir, "boy"), { recursive: true });
+
+    const body = await (await fetch(`${base}/api/subdomain/sync`, { method: "POST" })).json();
+
+    expect(dns.ensureSubdomain.mock.calls.map(([id]) => id).sort()).toEqual(["agus", "boy"]);
+    expect(body.results).toHaveLength(2);
+  });
+});

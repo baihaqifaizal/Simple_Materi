@@ -192,7 +192,12 @@ export function createServer({
         return sendJson(res, 404, { success: false, error: "Guru tidak ditemukan" });
       }
       fs.rmSync(targetDir, { recursive: true, force: true });
-      return sendJson(res, 200, { success: true, message: `Folder guru ${id} berhasil dihapus` });
+      const dnsResult = await dnsClient.removeSubdomain(id);
+      return sendJson(res, 200, {
+        success: true,
+        dns: dnsResult,
+        message: `Folder guru ${id} berhasil dihapus`,
+      });
     } catch (err) {
       return sendJson(res, 500, { success: false, error: err.message });
     }
@@ -306,6 +311,25 @@ export function createServer({
         fs.unlinkSync(filePath);
       }
       return sendJson(res, 200, { success: true, message: `File ${file} dihapus` });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
+  }
+
+  // 10. POST /api/subdomain/sync (pastikan DNS semua guru terdaftar)
+  if (req.method === "POST" && pathname === "/api/subdomain/sync") {
+    try {
+      const ids = fs
+        .readdirSync(GURU_DIR, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort((a, b) => a.localeCompare(b));
+
+      const results = [];
+      for (const id of ids) {
+        results.push({ id, ...(await dnsClient.ensureSubdomain(id)) });
+      }
+      return sendJson(res, 200, { success: true, results });
     } catch (err) {
       return sendJson(res, 500, { success: false, error: err.message });
     }
