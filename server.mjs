@@ -361,7 +361,7 @@ export function createServer({
   });
 }
 
-function getDashboardHtml() {
+export function getDashboardHtml() {
   return `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -396,6 +396,9 @@ function getDashboardHtml() {
       <p class="text-sm font-semibold text-gray-600">Kelola informasi guru, rombel pelajaran, dan modul materi secara visual.</p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
+      <button id="btnSyncSubdomain" onclick="syncSubdomains()" class="neu-btn bg-[#22C55E] text-white px-5 py-2.5 rounded-lg flex items-center gap-2 text-sm font-black shadow-md hover:bg-[#16A34A]">
+        🌐 Sinkron Subdomain
+      </button>
       <button id="btnGlobalDeploy" onclick="triggerDeploy()" class="neu-btn bg-[#F97316] text-white px-5 py-2.5 rounded-lg flex items-center gap-2 text-sm font-black shadow-md hover:bg-[#EA580C]">
         🚀 Simpan & Deploy Sekarang
       </button>
@@ -549,7 +552,7 @@ function getDashboardHtml() {
       <div>
         <label class="block text-xs font-black uppercase mb-1">Subdomain (Folder Guru)</label>
         <input id="inputSubdomain" class="w-full p-2.5 border-2 border-black rounded-md text-sm font-bold" placeholder="contoh: budi">
-        <p class="text-[11px] text-gray-500 mt-1">Akan jadi http://<span class="font-bold">budi</span>.manurhidma.my.id</p>
+        <p class="text-[11px] text-gray-500 mt-1">Akan jadi http://<span class="font-bold">budi</span>.manurhidma.my.id — DNS & deploy dibuat otomatis.</p>
       </div>
       <div>
         <label class="block text-xs font-black uppercase mb-1">Nama Lengkap Guru</label>
@@ -557,7 +560,7 @@ function getDashboardHtml() {
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t-2 border-black/10">
         <button onclick="closeModal('modalTambahGuru')" class="neu-btn bg-gray-200 px-4 py-2 rounded-md text-xs">Batal</button>
-        <button onclick="submitTambahGuru()" class="neu-btn bg-[#3B82F6] text-white px-5 py-2 rounded-md text-xs">Buat Guru</button>
+        <button id="btnBuatGuru" onclick="submitTambahGuru()" class="neu-btn bg-[#3B82F6] text-white px-5 py-2 rounded-md text-xs">Buat Guru</button>
       </div>
     </div>
   </div>
@@ -711,7 +714,7 @@ function getDashboardHtml() {
           <div class="neu-box-sm \${isSelected ? 'bg-[#FFE500]' : 'bg-gray-50'} p-3 cursor-pointer flex justify-between items-center transition-all hover:bg-yellow-100" onclick="selectGuru('\${g.id}')">
             <div>
               <div class="font-black text-sm">\${nama}</div>
-              <div class="text-[11px] font-bold text-gray-600">\${g.id}.manurhidma.my.id</div>
+              <a href="\${g.subdomainUrl || 'https://' + g.id + '.manurhidma.my.id'}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-[11px] font-bold text-blue-700 underline break-all">\${g.id}.manurhidma.my.id</a>
               <div class="text-[11px] text-gray-500">\${g.mdCount} file md</div>
             </div>
             <button onclick="event.stopPropagation(); konfirmasiHapusGuru('\${g.id}')" class="neu-btn bg-[#FF5252] text-white text-xs px-2 py-1 rounded">✕</button>
@@ -968,6 +971,40 @@ function getDashboardHtml() {
       await triggerDeploy();
     }
 
+    async function syncSubdomains() {
+      const btn = document.getElementById('btnSyncSubdomain');
+      const origText = btn ? btn.innerText : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '⏳ Sinkron DNS...';
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+      showToast('Mendaftarkan subdomain semua guru...', '🌐');
+
+      try {
+        const res = await fetch('/api/subdomain/sync', { method: 'POST' });
+        const data = await res.json();
+        if (!data.success) {
+          showToast(data.error || 'Sinkron subdomain gagal', '❌');
+          return;
+        }
+        const ok = data.results.filter((r) => r.ok).length;
+        const gagal = data.results.length - ok;
+        showToast(
+          gagal ? ok + ' subdomain siap, ' + gagal + ' gagal (cek token Cloudflare)' : 'Semua ' + ok + ' subdomain siap',
+          gagal ? '⚠️' : '🎉'
+        );
+      } catch (e) {
+        showToast('Gagal memanggil proses sinkron subdomain', '❌');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = origText;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
+      }
+    }
+
     async function saveGuiSettings() {
       if (!activeGuruId || !currentSettings) return;
 
@@ -1118,19 +1155,47 @@ function getDashboardHtml() {
       const subdomain = document.getElementById('inputSubdomain').value.trim();
       const namaGuru = document.getElementById('inputNamaGuru').value.trim();
       if (!subdomain) return showToast('Subdomain wajib diisi!', '⚠️');
-      const res = await fetch('/api/guru', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subdomain, namaGuru })
-      });
-      const data = await res.json();
-      if (data.success) {
+
+      const btn = document.getElementById('btnBuatGuru');
+      const origText = btn ? btn.innerText : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '⏳ Membuat + deploy...';
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+
+      try {
+        const res = await fetch('/api/guru', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subdomain, namaGuru })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showToast(data.error, '❌');
+          return;
+        }
+
         closeModal('modalTambahGuru');
         loadGurus();
         selectGuru(data.id);
-        showToast('Guru baru berhasil dibuat!');
-      } else {
-        showToast(data.error, '❌');
+
+        const url = data.dns?.url || ('https://' + data.id + '.manurhidma.my.id');
+        if (data.dns && data.dns.ok === false) {
+          showToast('Guru dibuat, tapi DNS gagal: ' + (data.dns.error || 'cek token Cloudflare'), '⚠️');
+        } else if (data.deploy && data.deploy.ok === false) {
+          showToast('Guru & subdomain dibuat, tapi deploy gagal: ' + (data.deploy.error || 'cek terminal'), '⚠️');
+        } else {
+          showToast('Guru dibuat & live di ' + url, '🎉');
+        }
+      } catch (e) {
+        showToast('Gagal membuat guru: ' + e.message, '❌');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = origText;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
       }
     }
 

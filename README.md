@@ -28,15 +28,27 @@ Buka `prompt-tambah-materi.md`, salin seluruh isinya ke AI agent yang punya akse
 
 Prompt akan membuat file `.md` kosong dengan nama yang benar dan mendaftarkannya di `guru/<nama>/settings.json`. Isi materi tetap ditulis terpisah.
 
-## Setup Kustom Domain di Cloudflare Pages (Cukup Sekali di Awal)
+## Subdomain Otomatis (Cloudflare API)
 
-Karena project di Cloudflare Pages hanya 1 yaitu **`simple-materi`**:
-1. Buka [Cloudflare Dashboard](https://dash.cloudflare.com/) -> **Workers & Pages**.
-2. Klik project **`simple-materi`**.
-3. Buka tab **Custom domains** -> Klik **Set up a custom domain**.
-4. Masukkan subdomain guru (misal `boy.manurhidma.my.id` atau gunakan CNAME wildcard `*.manurhidma.my.id`).
-5. Klik **Activate domain**.
-6. Router internal Cloudflare Pages (`_worker.js`) akan otomatis mendeteksi subdomain dari URL browser dan menyajikan folder guru yang sesuai!
+Tambah guru di dashboard sekarang sekaligus membuat DNS, build, dan deploy —
+tidak ada langkah manual di Cloudflare.
+
+1. Buat **API token** di Cloudflare: My Profile → API Tokens → Create Token,
+   izin **Zone → DNS → Edit** dan **Zone → Zone → Read**.
+2. Salin `.env.example` menjadi `.env`, isi `CLOUDFLARE_API_TOKEN`.
+3. Jalankan dashboard (`menu.cmd` → `[1]`).
+4. Tambah guru → folder `guru/<nama>/`, record
+   `CNAME <nama>.manurhidma.my.id → simple-materi.pages.dev`, dan deploy
+   dibuat otomatis.
+5. Guru yang sudah ada sebelum fitur ini: klik **🌐 Sinkron Subdomain** di
+   dashboard untuk mendaftarkan DNS-nya.
+
+Tanpa token, dashboard tetap bisa dipakai: folder guru dibuat, tetapi DNS
+dilewati dan statusnya muncul sebagai peringatan.
+
+Worker route `*.manurhidma.my.id/*` → `subdomain-materi-router` sudah
+menangani semua subdomain, jadi tidak perlu menambah custom domain per guru
+di project Cloudflare Pages.
 
 ## Sintaks khusus di MD
 

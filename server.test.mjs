@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createServer } from "./server.mjs";
+import { createServer, getDashboardHtml } from "./server.mjs";
 
 let guruDir;
 let server;
@@ -128,5 +128,15 @@ describe("POST /api/subdomain/sync", () => {
 
     expect(dns.ensureSubdomain.mock.calls.map(([id]) => id).sort()).toEqual(["agus", "boy"]);
     expect(body.results).toHaveLength(2);
+  });
+});
+
+describe("dashboard", () => {
+  it("punya tombol sinkron subdomain", () => {
+    const html = getDashboardHtml();
+
+    expect(html).toContain("Sinkron Subdomain");
+    expect(html).toContain("/api/subdomain/sync");
+    expect(html).toContain("manurhidma.my.id");
   });
 });
