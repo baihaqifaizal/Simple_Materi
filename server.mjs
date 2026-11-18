@@ -2,13 +2,16 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { exec } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { loadEnvFile } from "./lib/env.mjs";
+import {
+  ensureSubdomain,
+  readCloudflareConfig,
+  removeSubdomain,
+  subdomainUrl,
+} from "./lib/cloudflare-dns.mjs";
 
 const PORT = 3001;
-const GURU_DIR = path.resolve("guru");
-
-if (!fs.existsSync(GURU_DIR)) {
-  fs.mkdirSync(GURU_DIR, { recursive: true });
-}
 
 function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
@@ -46,7 +49,37 @@ function cleanId(id) {
   return (id || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
 }
 
-const server = http.createServer(async (req, res) => {
+function runDeploy() {
+  return new Promise((resolve) => {
+    exec(
+      'node build-all.mjs && npx wrangler pages deploy dist --project-name="simple-materi" --branch="main" --commit-dirty=true',
+      { timeout: 15 * 60 * 1000, maxBuffer: 20 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) {
+          resolve({ ok: false, error: err.message || String(stderr || "").trim() });
+          return;
+        }
+        resolve({ ok: true, output: stdout });
+      },
+    );
+  });
+}
+
+export function createServer({
+  guruDir = path.resolve("guru"),
+  dnsConfig = readCloudflareConfig(),
+  dns,
+  deploy = runDeploy,
+} = {}) {
+  const GURU_DIR = guruDir;
+  fs.mkdirSync(GURU_DIR, { recursive: true });
+
+  const dnsClient = dns ?? {
+    ensureSubdomain: (id) => ensureSubdomain(id, dnsConfig),
+    removeSubdomain: (id) => removeSubdomain(id, dnsConfig),
+  };
+
+  return http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const pathname = url.pathname;
 
@@ -81,7 +114,7 @@ const server = http.createServer(async (req, res) => {
           const mdFiles = fs.existsSync(mdDir)
             ? fs.readdirSync(mdDir).filter((f) => f.endsWith(".md"))
             : [];
-          return { id, settings, mdCount: mdFiles.length };
+          return { id, settings, mdCount: mdFiles.length, subdomainUrl: subdomainUrl(id, dnsConfig) };
         });
       return sendJson(res, 200, { success: true, gurus });
     } catch (err) {
@@ -134,7 +167,16 @@ const server = http.createServer(async (req, res) => {
       const sampleMd = `# Pengenalan Materi\n\nSelamat datang di materi pembelajaran.\n\n## Tujuan Pembelajaran\n1. Memahami materi dasar.\n\n:::youtube dQw4w9WgXcQ\n`;
       fs.writeFileSync(path.join(targetDir, "md", "pengenalan.md"), sampleMd, "utf8");
 
-      return sendJson(res, 201, { success: true, id, message: `Guru ${id} berhasil dibuat` });
+      const dnsResult = await dnsClient.ensureSubdomain(id);
+      const deployResult = await deploy();
+
+      return sendJson(res, 201, {
+        success: true,
+        id,
+        dns: dnsResult,
+        deploy: deployResult,
+        message: `Guru ${id} berhasil dibuat`,
+      });
     } catch (err) {
       return sendJson(res, 500, { success: false, error: err.message });
     }
@@ -271,19 +313,17 @@ const server = http.createServer(async (req, res) => {
 
   // 10. POST /api/deploy (Build & Deploy ke Cloudflare Pages)
   if (req.method === "POST" && pathname === "/api/deploy") {
-    try {
-      exec("node build-all.mjs && npx wrangler pages deploy dist --project-name=\"simple-materi\" --branch=\"main\" --commit-dirty=true", (err, stdout, stderr) => {
-        if (err) {
-          console.error("[Deploy Error]", err, stderr);
-          return sendJson(res, 500, { success: false, error: err.message || stderr });
-        }
-        console.log("[Deploy Output]", stdout);
-        return sendJson(res, 200, { success: true, message: "Deploy ke Cloudflare Pages berhasil!", output: stdout });
-      });
-      return;
-    } catch (err) {
-      return sendJson(res, 500, { success: false, error: err.message });
+    const result = await deploy();
+    if (!result.ok) {
+      console.error("[Deploy Error]", result.error);
+      return sendJson(res, 500, { success: false, error: result.error });
     }
+    console.log("[Deploy Output]", result.output);
+    return sendJson(res, 200, {
+      success: true,
+      message: "Deploy ke Cloudflare Pages berhasil!",
+      output: result.output || "",
+    });
   }
 
   // --- DASHBOARD UI ---
@@ -294,7 +334,8 @@ const server = http.createServer(async (req, res) => {
 
   res.writeHead(404, { "Content-Type": "text/plain" });
   res.end("Not Found");
-});
+  });
+}
 
 function getDashboardHtml() {
   return `<!DOCTYPE html>
@@ -1092,7 +1133,13 @@ function getDashboardHtml() {
 </html>`;
 }
 
-server.listen(PORT, () => {
-  console.log(`[OK] Backend & Dashboard Admin berjalan di http://localhost:${PORT}`);
-  exec(`start http://localhost:${PORT}`, () => {});
-});
+const isMainModule = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMainModule) {
+  loadEnvFile(path.resolve(".env"));
+  const server = createServer();
+  server.listen(PORT, () => {
+    console.log(`[OK] Backend & Dashboard Admin berjalan di http://localhost:${PORT}`);
+    exec(`start http://localhost:${PORT}`, () => {});
+  });
+}
