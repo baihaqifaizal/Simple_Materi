@@ -105,13 +105,19 @@ Semua error API dikembalikan sebagai `ok: false`, tidak dilempar.
 
 ### Deploy
 
-Setelah guru dibuat (folder + DNS), server langsung menjalankan build semua
-guru + deploy ke Cloudflare Pages, lalu mengembalikan hasilnya di
-`deploy: { ok, error? }`. Dashboard menampilkan status "membuat folder, DNS,
-dan deploy" sampai selesai. Kegagalan deploy tidak membatalkan folder atau
-DNS yang sudah dibuat; pengguna bisa klik **Simpan & Deploy** lagi.
+Setelah guru dibuat (folder + DNS), deploy dijalankan di latar belakang dan
+respons `POST /api/guru` langsung kembali dengan `deploy: { pending: true }`.
+Dashboard memantau `GET /api/deploy/status` (`idle`/`running`/`done`/`failed`)
+sampai selesai. Deploy yang diminta saat deploy lain berjalan digabung ke
+putaran berikutnya (satu deploy pada satu waktu), jadi build tidak saling
+menghapus folder `dist/`.
 
-Batas waktu proses deploy 15 menit. Deploy juga tetap bisa dipicu manual
+Hapus guru juga menunggu deploy selesai agar materi guru yang dihapus berhenti
+disajikan dari Cloudflare Pages. Kegagalan DNS/deploy tidak membatalkan
+perubahan folder; pengguna bisa klik **Simpan & Deploy** lagi.
+
+Batas waktu proses deploy 15 menit; saat habis, seluruh proses anak
+dihentikan (`taskkill /T` di Windows). Deploy juga tetap bisa dipicu manual
 lewat tombol yang sudah ada / `build.ps1`.
 
 ## File yang disentuh

@@ -42,6 +42,8 @@ tidak ada langkah manual di Cloudflare.
    dibuat otomatis.
 5. Guru yang sudah ada sebelum fitur ini: klik **🌐 Sinkron Subdomain** di
    dashboard untuk mendaftarkan DNS-nya.
+6. Hapus guru juga mencabut record DNS dan men-deploy ulang, jadi materi yang
+   sudah dihapus tidak lagi tampil di halaman publik.
 
 Tanpa token, dashboard tetap bisa dipakai: folder guru dibuat, tetapi DNS
 dilewati dan statusnya muncul sebagai peringatan.

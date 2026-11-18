@@ -1,7 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { exec } from "node:child_process";
+import { exec, spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { loadEnvFile } from "./lib/env.mjs";
 import {
@@ -12,11 +12,35 @@ import {
 } from "./lib/cloudflare-dns.mjs";
 
 const PORT = 3001;
+const SUBDOMAIN_RE = /^[a-z0-9][a-z0-9_-]{0,62}$/;
+const RESERVED_SUBDOMAINS = new Set(["www", "app", "api", "materi"]);
+const DEPLOY_CMD =
+  'node build-all.mjs && npx wrangler pages deploy dist --project-name="simple-materi" --branch="main" --commit-dirty=true';
+
+const ALLOWED_ORIGIN = `http://localhost:${PORT}`;
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+function hostnameOf(hostHeader) {
+  if (!hostHeader) return "";
+  if (hostHeader.startsWith("[")) return hostHeader.slice(0, hostHeader.indexOf("]") + 1);
+  return hostHeader.split(":")[0];
+}
+
+function isAllowedOrigin(origin, hostHeader) {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    return LOCAL_HOSTS.has(parsed.hostname) && parsed.host === hostHeader;
+  } catch {
+    return false;
+  }
+}
 
 function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
     "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+    "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
   });
@@ -49,19 +73,46 @@ function cleanId(id) {
   return (id || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
 }
 
+function killProcessTree(child) {
+  if (!child.pid) return;
+  if (process.platform === "win32") {
+    spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], {
+      stdio: "ignore",
+      windowsHide: true,
+    });
+    return;
+  }
+  child.kill("SIGKILL");
+}
+
 function runDeploy() {
   return new Promise((resolve) => {
-    exec(
-      'node build-all.mjs && npx wrangler pages deploy dist --project-name="simple-materi" --branch="main" --commit-dirty=true',
-      { timeout: 15 * 60 * 1000, maxBuffer: 20 * 1024 * 1024 },
-      (err, stdout, stderr) => {
-        if (err) {
-          resolve({ ok: false, error: err.message || String(stderr || "").trim() });
-          return;
-        }
-        resolve({ ok: true, output: stdout });
-      },
-    );
+    const child = spawn(DEPLOY_CMD, { shell: true, windowsHide: true });
+    let output = "";
+    let settled = false;
+
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(result);
+    };
+
+    const timer = setTimeout(() => {
+      killProcessTree(child);
+      finish({ ok: false, error: "Deploy melebihi 15 menit dan dihentikan." });
+    }, 15 * 60 * 1000);
+
+    const collect = (chunk) => {
+      output = (output + chunk).slice(-200_000);
+    };
+    child.stdout.on("data", collect);
+    child.stderr.on("data", collect);
+    child.on("error", (err) => finish({ ok: false, error: err.message }));
+    child.on("close", (code) => {
+      if (code === 0) finish({ ok: true, output });
+      else finish({ ok: false, error: `Deploy gagal (exit ${code})`, output });
+    });
   });
 }
 
@@ -79,13 +130,64 @@ export function createServer({
     removeSubdomain: (id) => removeSubdomain(id, dnsConfig),
   };
 
+  let deployRunning = false;
+  let pendingDeployWaiters = [];
+  let deployState = { status: "idle", startedAt: null, finishedAt: null, result: null };
+
+  const runDeployQueue = async () => {
+    if (deployRunning) return;
+    deployRunning = true;
+
+    try {
+      while (pendingDeployWaiters.length > 0) {
+        const batch = pendingDeployWaiters;
+        pendingDeployWaiters = [];
+        deployState = { status: "running", startedAt: Date.now(), finishedAt: null, result: null };
+
+        let result;
+        try {
+          result = await deploy();
+        } catch (err) {
+          result = { ok: false, error: err?.message || String(err) };
+        }
+        if (!result || typeof result.ok !== "boolean") {
+          result = { ok: false, error: "Deploy tidak mengembalikan hasil yang valid" };
+        }
+
+        deployState = {
+          status: result.ok ? "done" : "failed",
+          startedAt: deployState.startedAt,
+          finishedAt: Date.now(),
+          result,
+        };
+        batch.forEach((resolve) => resolve(result));
+      }
+    } finally {
+      deployRunning = false;
+    }
+  };
+
+  const deployOnce = () =>
+    new Promise((resolve) => {
+      pendingDeployWaiters.push(resolve);
+      runDeployQueue();
+    });
+
   return http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const pathname = url.pathname;
 
+  const hostHeader = req.headers.host || "";
+  if (!LOCAL_HOSTS.has(hostnameOf(hostHeader))) {
+    return sendJson(res, 403, { success: false, error: "Host tidak diizinkan" });
+  }
+  if (!isAllowedOrigin(req.headers.origin, hostHeader)) {
+    return sendJson(res, 403, { success: false, error: "Origin tidak diizinkan" });
+  }
+
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
       "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     });
@@ -114,7 +216,12 @@ export function createServer({
           const mdFiles = fs.existsSync(mdDir)
             ? fs.readdirSync(mdDir).filter((f) => f.endsWith(".md"))
             : [];
-          return { id, settings, mdCount: mdFiles.length, subdomainUrl: subdomainUrl(id, dnsConfig) };
+          return {
+            id,
+            settings,
+            mdCount: mdFiles.length,
+            subdomainUrl: SUBDOMAIN_RE.test(id) ? subdomainUrl(id, dnsConfig) : null,
+          };
         });
       return sendJson(res, 200, { success: true, gurus });
     } catch (err) {
@@ -126,9 +233,22 @@ export function createServer({
   if (req.method === "POST" && pathname === "/api/guru") {
     try {
       const body = await readBody(req);
-      const id = cleanId(body.subdomain || body.id);
+      const rawId = String(body.subdomain || body.id || "").trim();
+      const id = cleanId(rawId);
       if (!id) {
         return sendJson(res, 400, { success: false, error: "Subdomain/ID guru wajib diisi (alfanumerik)" });
+      }
+      if (id !== rawId.toLowerCase() || !SUBDOMAIN_RE.test(id)) {
+        return sendJson(res, 400, {
+          success: false,
+          error: "Subdomain hanya boleh huruf kecil, angka, '-' dan '_' (tanpa spasi/titik), maksimal 63 karakter",
+        });
+      }
+      if (RESERVED_SUBDOMAINS.has(id)) {
+        return sendJson(res, 400, {
+          success: false,
+          error: `Subdomain '${id}' dipakai router dan tidak bisa dipakai guru`,
+        });
       }
 
       const targetDir = path.join(GURU_DIR, id);
@@ -168,13 +288,13 @@ export function createServer({
       fs.writeFileSync(path.join(targetDir, "md", "pengenalan.md"), sampleMd, "utf8");
 
       const dnsResult = await dnsClient.ensureSubdomain(id);
-      const deployResult = await deploy();
+      deployOnce();
 
       return sendJson(res, 201, {
         success: true,
         id,
         dns: dnsResult,
-        deploy: deployResult,
+        deploy: { pending: true },
         message: `Guru ${id} berhasil dibuat`,
       });
     } catch (err) {
@@ -193,9 +313,17 @@ export function createServer({
       }
       fs.rmSync(targetDir, { recursive: true, force: true });
       const dnsResult = await dnsClient.removeSubdomain(id);
+      if (dnsResult && dnsResult.ok === false) {
+        console.warn(`[DNS] Gagal menghapus subdomain ${id}: ${dnsResult.error}`);
+      }
+      const deployResult = await deployOnce();
+      if (deployResult.ok === false) {
+        console.warn(`[Deploy] Gagal setelah hapus ${id}: ${deployResult.error}`);
+      }
       return sendJson(res, 200, {
         success: true,
         dns: dnsResult,
+        deploy: deployResult,
         message: `Folder guru ${id} berhasil dihapus`,
       });
     } catch (err) {
@@ -335,9 +463,14 @@ export function createServer({
     }
   }
 
-  // 10. POST /api/deploy (Build & Deploy ke Cloudflare Pages)
+  // 10. GET /api/deploy/status
+  if (req.method === "GET" && pathname === "/api/deploy/status") {
+    return sendJson(res, 200, { success: true, ...deployState });
+  }
+
+  // 11. POST /api/deploy (Build & Deploy ke Cloudflare Pages)
   if (req.method === "POST" && pathname === "/api/deploy") {
-    const result = await deploy();
+    const result = await deployOnce();
     if (!result.ok) {
       console.error("[Deploy Error]", result.error);
       return sendJson(res, 500, { success: false, error: result.error });
@@ -971,6 +1104,31 @@ export function getDashboardHtml() {
       await triggerDeploy();
     }
 
+    async function pollDeployStatus() {
+      for (let i = 0; i < 200; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        try {
+          const res = await fetch('/api/deploy/status');
+          const status = await res.json();
+          if (status.status === 'done') {
+            showToast('Deploy selesai. Subdomain siap dipakai!', '🎉');
+            return;
+          }
+          if (status.status === 'failed') {
+            showToast('Deploy gagal: ' + (status.result?.error || 'cek terminal'), '⚠️');
+            return;
+          }
+          if (status.status === 'idle') {
+            showToast('Deploy tidak berjalan. Klik Simpan & Deploy.', '⚠️');
+            return;
+          }
+        } catch (e) {
+          // jaringan lokal putus sesaat; lanjut memantau
+        }
+      }
+      showToast('Deploy masih berjalan. Cek terminal untuk detail.', '⏳');
+    }
+
     async function syncSubdomains() {
       const btn = document.getElementById('btnSyncSubdomain');
       const origText = btn ? btn.innerText : '';
@@ -1185,6 +1343,9 @@ export function getDashboardHtml() {
           showToast('Guru dibuat, tapi DNS gagal: ' + (data.dns.error || 'cek token Cloudflare'), '⚠️');
         } else if (data.deploy && data.deploy.ok === false) {
           showToast('Guru & subdomain dibuat, tapi deploy gagal: ' + (data.deploy.error || 'cek terminal'), '⚠️');
+        } else if (data.deploy && data.deploy.pending) {
+          showToast('Guru dibuat di ' + url + '. Deploy sedang berjalan...', '🚀');
+          pollDeployStatus();
         } else {
           showToast('Guru dibuat & live di ' + url, '🎉');
         }
@@ -1204,14 +1365,22 @@ export function getDashboardHtml() {
         title: 'Hapus Guru / Subdomain',
         message: \`Yakin ingin menghapus seluruh folder guru '\${id}' beserta semua file materi dan pengaturannya?\`,
         onConfirm: async () => {
-          await fetch(\`/api/guru/\${id}\`, { method: 'DELETE' });
+          showToast(\`Menghapus guru \${id} & men-deploy ulang...\`, '⏳');
+          const res = await fetch(\`/api/guru/\${id}\`, { method: 'DELETE' });
+          const data = await res.json();
           if (activeGuruId === id) {
             activeGuruId = null;
             document.getElementById('emptyState').classList.remove('hidden');
             document.getElementById('detailPanel').classList.add('hidden');
           }
           loadGurus();
-          showToast(\`Guru \${id} berhasil dihapus\`);
+          if (data.dns && data.dns.ok === false) {
+            showToast(\`Guru dihapus, tapi DNS gagal dicabut: \${data.dns.error || 'cek token'}\`, '⚠️');
+          } else if (data.deploy && data.deploy.ok === false) {
+            showToast(\`Guru dihapus, tapi deploy gagal: \${data.deploy.error || 'cek terminal'}\`, '⚠️');
+          } else {
+            showToast(\`Guru \${id} dihapus & subdomain dicabut\`);
+          }
         }
       });
     }
