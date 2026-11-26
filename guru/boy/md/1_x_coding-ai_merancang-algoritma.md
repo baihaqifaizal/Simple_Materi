@@ -1,14 +1,20 @@
-# Merancang Algoritma
-
-Sebelum sebuah kode program ditulis ke dalam komputer, seorang programmer harus merancang algoritmanya terlebih dahulu secara tertulis. Ada dua cara kreatif yang paling populer untuk menuliskan algoritma tanpa komputer, yaitu menggunakan **Kalimat Deskriptif** dan **Flowchart (Diagram Alir)**.
-
+---
+judul: "Merancang Algoritma"
+tanggal: "2026-11-26"
+ringkasan: "Sebelum menulis kode, rancang dulu langkahnya: tulis dengan kalimat deskriptif atau gambar dengan flowchart."
 ---
 
-## 1. Kalimat Deskriptif
+Sebelum kode ditulis ke komputer, seorang programmer merancang algoritmanya dulu secara tertulis. Tanpa rancangan, kode jadi seperti memasak tanpa resep: bahannya ada, tapi langkahnya berantakan.
 
-Cara ini menggunakan bahasa sehari-hari yang kita gunakan untuk menuliskan langkah penyelesaian masalah secara berurutan. Sangat cocok digunakan untuk menjelaskan alur kerja kepada orang awam.
+Ada dua cara kreatif yang paling populer untuk menuliskan algoritma tanpa komputer, yaitu **Kalimat Deskriptif** dan **Flowchart (Diagram Alir)**.
 
-### Contoh: Algoritma Mengirim Surat Fisik lewat Pos
+> **Bayangkan ini:** Kamu mau menjelaskan jalan ke rumahmu ke teman yang belum pernah ke sana. Kamu bisa menceritakannya kalimat demi kalimat, atau menggambarkannya sebagai peta dengan panah. Keduanya benar, tinggal pilih yang paling mudah dipahami.
+
+# 1. Kalimat Deskriptif
+
+**Kalimat deskriptif** adalah menuliskan langkah penyelesaian masalah dengan bahasa sehari-hari, berurutan dari awal sampai akhir. Cara ini paling cocok untuk menjelaskan alur kerja kepada orang awam.
+
+## Contoh: mengirim surat lewat pos
 
 1. Tulis surat pada selembar kertas.
 2. Masukkan surat ke dalam amplop yang bersih.
@@ -16,21 +22,53 @@ Cara ini menggunakan bahasa sehari-hari yang kita gunakan untuk menuliskan langk
 4. Tempelkan perangko yang cukup di sudut kanan atas amplop.
 5. Pergi ke kantor pos atau masukkan surat ke dalam kotak pos terdekat.
 
----
+- **Kuncinya**
+	Langkahnya harus runtut dan tidak boleh ada yang loncat. Kalau langkah 4 dilakukan sebelum langkah 2, suratnya tidak akan pernah sampai.
 
-## 2. Flowchart (Diagram Alir)
+> **Coba pikirkan:** Tulis algoritma "berangkat ke sekolah" dalam 5 langkah. Apakah ada langkah yang kalau dibalik, hasilnya jadi aneh?
 
-Flowchart adalah representasi visual dari sebuah algoritma menggunakan simbol-simbol geometris khusus yang dihubungkan dengan tanda panah untuk menunjukkan arah aliran proses. Ini sangat membantu mata kita melihat logika bercabang atau berulang secara instan.
+# 2. Flowchart (Diagram Alir)
 
-### Simbol-Simbol Dasar Flowchart
+**Flowchart** adalah representasi visual dari sebuah algoritma: langkah-langkahnya digambar dengan simbol-simbol khusus yang dihubungkan tanda panah. Mata kita langsung bisa melihat logika bercabang atau berulang, tanpa membaca kalimat panjang.
 
-| Simbol / Nama | Bentuk Geometris | Fungsi & Deskripsi |
+<img src="https://ferret-one.akamaized.net/images/686f2ca80d40fb048b9307a3/original.jpeg" alt="Tangan sedang menggambar flowchart di atas kertas" />
+
+## Simbol-simbol dasar
+
+| Simbol | Bentuk | Fungsinya |
 | :--- | :--- | :--- |
-| **Terminal** | Kapsul / Oval | Menandakan awal (**START**) atau akhir (**END**) dari sebuah diagram alir. |
-| **Process** | Persegi Panjang | Menunjukkan suatu tindakan, perhitungan matematika, atau proses kerja internal. |
-| **Input / Output** | Jajar Genjang | Digunakan saat program menerima data dari luar (input) atau menampilkan hasil (output). |
-| **Decision** | Belah Ketupat | Menunjukkan percabangan kondisi logis (**Ya / Tidak**) yang menghasilkan rute jalan berbeda. |
-| **Flowlines** | Garis Panah | Menghubungkan antar simbol dan menunjukkan arah jalannya proses logika. |
+| **Terminal** | Kapsul / Oval | Awal (**START**) atau akhir (**END**) diagram |
+| **Process** | Persegi Panjang | Satu tindakan atau perhitungan |
+| **Input / Output** | Jajar Genjang | Menerima data dari luar atau menampilkan hasil |
+| **Decision** | Belah Ketupat | Percabangan kondisi **Ya / Tidak** |
+| **Flowlines** | Garis Panah | Menghubungkan simbol dan menunjukkan arah alur |
 
-> **📌 Catatan Alur:**
-> Setiap flowchart selalu dimulai dari satu simbol **START** dan berakhir pada simbol **END**, dengan arah panah yang jelas dan tidak berputar tanpa ujung (*infinite loop*).
+- **Cara mengingatnya**
+	Oval itu pintu masuk dan pintu keluar, kotak itu kerja, jajar genjang itu data masuk-keluar, dan belah ketupat itu persimpangan jalan. Setiap flowchart selalu mulai dari satu **START** dan berakhir di satu **END**, dengan panah yang jelas dan tidak berputar tanpa ujung.
+
+Lihat penjelasan kalimat deskriptif dan flowchart ini, lengkap dengan contohnya:
+
+:::youtube zrz6_ifc6b0
+
+## Contoh mini: flowchart "Apakah hujan?"
+
+```text
+START
+  |
+  v
+[Input: Lihat langit]
+  |
+  v
+<Apakah hujan?> -- Ya --> [Bawa payung] --> END
+  |
+  Tidak
+  |
+  v
+[Pakai topi] --> END
+```
+
+> **Penting:** Belah ketupat adalah satu-satunya simbol yang punya dua jalan keluar. Kalau flowchartmu tidak punya belah ketupat, berarti belum ada keputusan di dalamnya.
+
+**Tantangan Cepat: Gambar dan Ceritakan**
+
+Ambil selembar kertas dan gambar flowchart "Cara Membuat Mi Instan" dengan simbol yang benar: satu oval START, satu jajar genjang untuk input air, dua kotak untuk proses merebus dan memasukkan mi, satu belah ketupat untuk pertanyaan "Air sudah mendidih?", dan satu oval END. Kalau sudah, ceritakan flowchart itu ke temanmu hanya dengan melihat gambar, tanpa membaca catatan lain.

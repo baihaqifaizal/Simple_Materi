@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Calendar, User } from "lucide-react";
 import { activeGuru, getMateri, getSettings, listMateri } from "@/lib/content";
+import { resolveGeminiImagesInHtml } from "@/lib/gemini-image";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import MateriContent from "@/components/materi-content";
@@ -29,7 +30,8 @@ export default async function HalamanMateri({ params }: Props) {
   const materi = getMateri(guru, slug);
   if (!materi) notFound();
 
-  const { meta, html } = materi;
+  const { meta } = materi;
+  const html = await resolveGeminiImagesInHtml(materi.html);
   const s = getSettings(guru);
 
   return (

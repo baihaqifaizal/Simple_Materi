@@ -1,172 +1,141 @@
-# Instrumen Gitar
+---
+judul: "Teknik Dasar Instrumen: Gitar dan Piano"
+tanggal: "2026-11-26"
+ringkasan: "Dua instrumen pengiring yang paling sering dipakai: gitar dengan 6 senar dan piano dengan tuts putih-hitam, sama-sama berawal dari 4 chord C Mayor."
+---
 
-## 1. Mengenal Gitar
+Gitar dan piano adalah dua instrumen pengiring yang paling sering dipakai. Keduanya terlihat sangat berbeda, tapi rahasianya sama: sama-sama berawal dari nada C Mayor dan 4 chord yang sama, **C, G, Am, dan F**.
 
-Gitar adalah alat musik berdawai yang dimainkan dengan cara dipetik.
+Kalau kamu menguasai 4 chord itu di satu instrumen, memindahkannya ke instrumen lain tinggal soal membiasakan jari.
 
-Bagian-bagian gitar:
+> **Bayangkan ini:** Gitar itu seperti sepeda, piano itu seperti mobil. Cara mengendarainya beda, tapi rambu lalu lintasnya sama. Chord C Mayor tetap C Mayor, di senar maupun di tuts.
 
-- **Body** : bagian besar yang menghasilkan resonansi suara.
-- **Neck** : leher gitar tempat fret dan senar ditekan.
-- **Senar** : ada 6 senar.
-    - Senar 6 = paling tebal, bunyi rendah.
-    - Senar 1 = paling tipis, bunyi tinggi.
-        
+# 1. Gitar: Kenali Dulu Alatnya
+
+**Gitar** adalah alat musik berdawai yang dimainkan dengan cara dipetik.
+
+- **Body:** Bagian besar yang menghasilkan resonansi suara.
+- **Neck:** Leher gitar, tempat fret dan senar ditekan.
+- **Senar:** Ada 6 senar. Senar 6 paling tebal dan bunyinya paling rendah, senar 1 paling tipis dan bunyinya paling tinggi.
+
 !anatomi-gitar.jpg
-        
 
-## 2. Menyetem (Tuning) Gitar
+## Menyetem (tuning) gitar
 
-Agar bunyi gitar sesuai, senar harus disetem. Gunakan aplikasi tuner (Bisa di download di Play Store).
+Agar bunyi gitar sesuai, senar harus disetem. Gunakan aplikasi tuner yang bisa diunduh di Play Store.
 
-Urutan nada standar:
+| Senar | Nada standar |
+| :---: | :---: |
+| 6 (paling tebal) | E |
+| 5 | A |
+| 4 | D |
+| 3 | G |
+| 2 | B |
+| 1 (paling tipis) | E |
 
-- Senar 6 = E
-- Senar 5 = A
-- Senar 4 = D
-- Senar 3 = G
-- Senar 2 = B
-- Senar 1 = E
-
-*Latihan: buka aplikasi tuner, petik senar, lalu putar kunci senar sampai jarum menunjukkan nada yang benar.*
+- **Latihan menyetem**
+	Buka aplikasi tuner, petik satu senar, lalu putar kunci senar itu sampai jarum menunjukkan nada yang benar. Lakukan untuk keenam senar, dari senar 6 sampai senar 1.
 
 !tuner.png
 
-## 3. Teknik Dasar Memetik / Strumming
+> **Coba pikirkan:** Kenapa gitar yang tidak disetem terdengar fals walaupun chord yang ditekan sudah benar? Karena yang salah bukan jarimu, tapi nada dasar senarnya.
 
-- **Petikan** : senar dimainkan satu per satu.
-- **Strumming** : senar digesek bersama dengan gerakan tangan.
-    
+# 2. Gitar: Petik, Strumming, dan Chord
+
+## Teknik dasar memetik dan strumming
+
+- **Petikan:** Senar dimainkan satu per satu.
+- **Strumming:** Senar digesek bersama dengan gerakan tangan.
+
 Pola strumming sederhana: **↓ ↓ ↑ ↑ ↓ ↑**
-    
-## 4. Chord Dasar
 
-Chord adalah kombinasi beberapa nada yang dimainkan bersamaan.
+## Chord dasar
 
-Chord dasar yang harus dikuasai:
+**Chord** adalah kombinasi beberapa nada yang dimainkan bersamaan.
 
 !chords.webp
 
-*Latihan: coba tekan satu per satu chord lalu petik senar dari atas ke bawah.*
+- **Latihan chord**
+	Tekan satu chord, lalu petik senar dari atas ke bawah. Dengarkan apakah semua senar berbunyi bersih, tidak ada yang mati atau berdengung.
 
-## 5. Perpindahan Chord
+Lihat cara memainkan chord dasar gitar ini:
 
-- Mulai dengan 2 chord (C → G).
-- Tambahkan chord Am.
-- Terakhir tambahkan chord F.
-    
-    Latih secara perlahan sampai suara bersih.
-    
+:::youtube O60AyHt-uIw
 
-## 6. Progresi Chord C Mayor
+## Perpindahan chord
 
-1. Mengiringi minimal satu lagu sederhana dengan progresi chord C Mayor.
+Mulai dengan 2 chord (C → G), tambahkan chord Am, terakhir tambahkan chord F. Latih secara perlahan sampai suara bersih, baru naikkan kecepatannya.
+
+## Progresi chord C Mayor
 
 Salah satu progresi chord paling sering digunakan adalah:
 
-**C – G – Am – Em - F - C - Dm - G**
+**C – G – Am – Em – F – C – Dm – G**
 
-Progresi ini ada di banyak lagu pop maupun lagu Indonesia.
+Progresi ini ada di banyak lagu pop maupun lagu Indonesia. Dengan progresi **C – G – Am – F** saja, kamu sudah bisa mengiringi lagu sederhana.
 
-## 7. Lagu Latihan
+- **Lagu latihan**
+	**"Kemesraan" (Iwan Fals)** dan **"Indonesia Pusaka" (Ismail Marzuki)**. Gunakan pola strumming **↓ ↓ ↑ ↑ ↓ ↑** di setiap chord.
 
-Cobalah mengiringi lagu sederhana dengan progresi **C – G – Am – F**.
+> **Coba pikirkan:** Dengarkan "Kemesraan" sambil menepuk ketukan. Bisakah kamu merasakan kapan chordnya berpindah, walaupun kamu belum memegang gitar?
 
-Contoh lagu:
+# 3. Piano: Kenali Tutsnya
 
-- **“Kemesraan” (Iwan Fals)**
-- **“Indonesia Pusaka” (Ismail Marzuki)**
-
-Strumming gunakan pola **↓ ↓ ↑ ↑ ↓ ↑** di setiap chord.
-
-## 8. Target Pembelajaran
-
-Setelah mempelajari materi ini, siswa diharapkan dapat:
-
-1. Menyetem gitar menggunakan aplikasi.
-2. Memainkan 4 chord dasar (C, G, Am, F).
-3. Melakukan pola strumming sederhana.
-
-# Instrumen Piano
-
-## 1. Mengenal Piano
+**Piano** adalah alat musik dengan tuts atau kunci.
 
 !doremi.png
-Piano adalah alat musik dengan tuts (kunci).
 
-- Tuts putih = nada utama (do–re–mi).
-- Tuts hitam = nada naik/turun (kres/moll).
+- **Tuts putih** = nada utama (do–re–mi).
+- **Tuts hitam** = nada naik atau turun (kres atau mol).
 - Setiap 7 tuts putih (C–D–E–F–G–A–B) disebut **oktaf**.
 
-👉 Posisi **Do (C)** selalu berada di tuts putih di sebelah kiri dua tuts hitam.
+- **Cara menemukan Do (C)**
+	Posisi Do selalu berada di tuts putih di sebelah kiri dua tuts hitam. Cari dua tuts hitam yang berdekatan, tuts putih di kirinya adalah Do.
 
-## 2. Posisi Duduk dan Tangan
+## Posisi duduk dan tangan
 
-- Duduk tegak, tangan rileks.
-- Jari diberi nomor:
-    
-    1 = jempol, 2 = telunjuk, 3 = tengah, 4 = manis, 5 = kelingking.
-    
+Duduk tegak, tangan rileks. Jari diberi nomor: 1 = jempol, 2 = telunjuk, 3 = tengah, 4 = manis, 5 = kelingking.
 
-👉 Contoh: tangan kanan main C Mayor (C–E–G) dengan jari 1–3–5.
+- **Contoh**
+	Tangan kanan memainkan C Mayor (C–E–G) dengan jari 1–3–5.
 
-## 3. Skala C Mayor
+> **Coba pikirkan:** Tutup matamu, raba tuts piano, dan cari pola dua tuts hitam lalu tiga tuts hitam. Pola itu berulang di seluruh keyboard, seperti tangga yang tidak pernah habis.
 
-Skala adalah urutan nada.
+# 4. Piano: Skala, Chord, dan Iringan
 
-**Skala C Mayor:** C – D – E – F – G – A – B – C
+## Skala C Mayor
 
-👉 Semua dimainkan di tuts putih, tidak ada tuts hitam.
+**Skala** adalah urutan nada. **Skala C Mayor: C – D – E – F – G – A – B – C**. Semuanya dimainkan di tuts putih, tidak ada tuts hitam.
 
-Latihan: mainkan naik (C → C) dan turun (C → C) dengan jari kanan (1–2–3–1–2–3–4–5).
+- **Latihan skala**
+	Mainkan naik (C → C) dan turun (C → C) dengan jari kanan 1–2–3–1–2–3–4–5.
 
-## 4. Chord Dasar C Mayor
+Lihat cara memainkan skala C Mayor dengan jari yang benar ini:
 
-Chord = beberapa nada dimainkan bersamaan.
+:::youtube zwJcGlW7Gy4
 
-- **C Mayor (C):** C – E – G
-- **G Mayor (G):** G – B – D
-- **A minor (Am):** A – C – E
-- **F Mayor (F):** F – A – C
+## Chord dasar C Mayor
 
-👉 Inilah 4 chord utama yang dipakai di banyak lagu.
+| Chord | Nadanya |
+| :--- | :--- |
+| **C Mayor (C)** | C – E – G |
+| **G Mayor (G)** | G – B – D |
+| **A minor (Am)** | A – C – E |
+| **F Mayor (F)** | F – A – C |
 
-## 5. Progresi Chord C Mayor
+Inilah 4 chord utama yang dipakai di banyak lagu, chord yang sama dengan yang kamu pelajari di gitar.
 
-Progresi chord = urutan chord.
+## Progresi chord C Mayor
 
-Pola populer: **C – G – Am – F**
+Pola populer: **C – G – Am – F**. Mainkan tiap chord 4 ketukan, ulangi sampai lancar.
 
-Latihan:
+## Iringan dasar
 
-- Mainkan tiap chord 4 ketukan.
-- Ulangi sampai lancar.
+Gunakan **tangan kiri** untuk memainkan nada dasar (C, G, A, F) dan **tangan kanan** untuk memainkan chord penuh. Contoh: tangan kiri main **C**, tangan kanan main **C Mayor (C–E–G)**, lalu lanjutkan ke G, Am, F.
 
-## 6. Iringan Dasar
+- **Lagu latihan**
+	Dengan progresi **C – G – Am – F**, kamu bisa mengiringi **"Kemesraan" (Iwan Fals)**, **"Indonesia Pusaka" (Ismail Marzuki)**, dan lagu pop sederhana seperti **"Perfect" (Ed Sheeran)**.
 
-- Gunakan **tangan kiri** untuk memainkan nada dasar (C, G, A, F).
-- Gunakan **tangan kanan** untuk memainkan chord penuh.
+**Tantangan Cepat: Satu Progresi, Dua Lagu**
 
-Contoh:
-
-- Tangan kiri main **C** → tangan kanan main **C Mayor (C–E–G)**.
-- Lanjutkan ke G, Am, F.
-
-## 7. Lagu Latihan
-
-Dengan progresi **C – G – Am – F**, siswa bisa mengiringi banyak lagu.
-
-Contoh:
-
-- **“Kemesraan” (Iwan Fals)**
-- **“Indonesia Pusaka” (Ismail Marzuki)**
-- Lagu pop sederhana seperti **“Perfect” (Ed Sheeran)** juga pakai progresi ini.
-
-## 8. Target Pembelajaran
-
-Setelah mempelajari materi ini, siswa diharapkan dapat:
-
-1. Mengenal tuts piano dan menemukan nada C.
-2. Memainkan skala C Mayor.
-3. Membentuk 4 chord dasar (C, G, Am, F).
-4. Mengiringi minimal 1 lagu sederhana dengan progresi chord C Mayor.
+Pilih gitar atau piano, lalu mainkan progresi **C – G – Am – F** untuk dua lagu yang berbeda, "Kemesraan" dan "Indonesia Pusaka", masing-masing satu bait saja. Rekam keduanya, lalu jawab: chordnya sama persis, tapi kenapa kedua lagu itu terasa berbeda? Apakah karena temponya, cara kamu memetik atau menekan tutsnya, atau karena melodinya? Targetmu: 4 chord bersih, perpindahan lancar, dan satu lagu selesai diiringi dari awal sampai akhir.

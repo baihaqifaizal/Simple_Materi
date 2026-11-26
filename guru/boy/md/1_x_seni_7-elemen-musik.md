@@ -1,184 +1,197 @@
-*Klik judul untuk membuka materi*
+---
+judul: "Teori Musik"
+tanggal: "2026-11-26"
+ringkasan: "Tujuh unsur yang membuat musik enak didengar: ritme, melodi, harmoni, timbre, dinamika, bentuk, dan lapisan suara."
+---
+
+Musik bukan sekadar bunyi yang enak didengar. Di balik setiap lagu ada tujuh unsur yang bekerja bersama: **ritme** sebagai denyutnya, **melodi** sebagai suaranya yang diingat, **harmoni** sebagai teman melodinya, **timbre** sebagai warna suaranya, **dinamika** sebagai kuat-lemahnya, **form** sebagai bentuknya, dan **layers** sebagai lapisannya.
 
 !Musik Teori.jpeg
 
-# Ritme (Irama)
+> **Bayangkan ini:** Lagu itu seperti masakan. Ritme adalah api dan waktunya, melodi adalah bahan utamanya, harmoni adalah bumbunya, timbre adalah alat masaknya, dinamika adalah besar-kecil apinya, dan form adalah urutan menyajikannya. Kalau satu unsur hilang, rasanya langsung terasa ada yang kurang.
 
-> “Ketukan yang berulang dan teratur”
-> 
+# 1. Ritme
+
+**Ritme** adalah ketukan yang berulang dan teratur, denyut yang membuat kita tanpa sadar mengetuk kaki mengikuti lagu.
 
 - **Beat (Ketukan):** Denyut teratur dalam musik yang menjadi dasar hitungan, misalnya 1, 2, 3, 4.
-- **Tempo:** Kecepatan suatu lagu dimainkan. Diukur dengan satuan **BPM (Beat per Minute)**.
+- **Tempo:** Kecepatan suatu lagu dimainkan, diukur dengan satuan **BPM (Beat per Minute)**.
 - **Note Duration (Durasi Not):** Menunjukkan lama atau pendeknya bunyi sebuah not.
 - **Measure (Birama):** Satuan hitungan dalam musik yang terdiri dari beberapa ketukan.
 - **Time Signature (Tanda Birama):** Angka yang menunjukkan jumlah ketukan dalam satu birama.
-- **Syncopation (Sinkop):** Penekanan atau aksen yang muncul di tempat yang tidak biasanya mendapat tekanan, sehingga menghasilkan irama yang berbeda.
-- **Rest (Tanda Diam):** Tanda dalam musik yang menunjukkan jeda atau bagian tanpa bunyi.
+- **Syncopation (Sinkop):** Aksen yang muncul di tempat yang tidak biasanya mendapat tekanan, sehingga iramanya terasa berbeda.
+- **Rest (Tanda Diam):** Tanda yang menunjukkan jeda atau bagian tanpa bunyi.
 
 !4-4.png
 
-- Angka atas = jumlah ketukan dalam satu birama.
-- Angka bawah = nilai not yang menjadi patokan satu ketukan.
+- **Cara membaca 4/4**
+	Angka atas = jumlah ketukan dalam satu birama. Angka bawah = nilai not yang menjadi patokan satu ketukan. Jadi 4/4 berarti empat ketukan dalam satu birama, dan tiap ketukan bernilai satu not seperempat.
 
 !note.png
 
-# Melodi
+Tonton penjelasan unsur-unsur musik ini, dari melodi, ritme, sampai dinamika:
 
-> “Rangkaian Nada”
-> 
-- Pitch Range : Rentang nada dari nada terendah ke nada tertinggi.
+:::youtube esPPLhcE3lI
+
+> **Coba pikirkan:** Dengarkan lagu favoritmu dan tepuk tangan mengikuti ketukannya. Apakah ketukannya terasa rata, atau ada aksen yang muncul di tempat yang tidak kamu duga?
+
+# 2. Melodi
+
+**Melodi** adalah rangkaian nada, bagian lagu yang paling mudah diingat dan paling sering kita senandungkan.
+
+- **Pitch Range:** Rentang nada dari nada terendah ke nada tertinggi dalam sebuah melodi.
 
 !melodi.png
 
-- Interval : Jarak antara 2 nada berbeda dalam melodi
-- Scale : Skala kumpulan 7 nada atau lebih yang berhubungan dengan nada dasar/*root note.*
+- **Interval:** Jarak antara 2 nada berbeda dalam melodi.
+- **Scale (Tangga Nada):** Kumpulan 7 nada atau lebih yang berhubungan dengan nada dasar atau *root note*.
 
 !doremi.png
 
-# Harmoni
+- **Analogi gampang**
+	Melodi itu seperti kalimat dalam percakapan. Interval adalah jarak antar kata, dan skala adalah huruf-huruf yang boleh dipakai. Kalau kalimatnya enak didengar, orang akan mengingatnya.
 
-> “2 atau lebih nada yang dibunyikan secara bersamaan”
-> 
-- Chord : Gabungan 3 atau lebih nada yang dibunyikan secara bersamaan. Dan merupakan pondasi dalam lagu.
+> **Coba pikirkan:** Coba senandungkan lagu "Balonku Ada Lima" tanpa liriknya, hanya dengan nadanya. Itulah melodi, dan kamu masih mengenalinya walaupun kata-katanya hilang.
 
-Contoh :
+# 3. Harmoni
 
-1. Major : 1 – 3 - 5
-2. Minor : 1 – b3 - 5
-3. Diminished : 1 – b3 – b5
-4. Augmented : 1 – 3 - #5
-5. dll
-- Chord Progession : Susunan chord yang dipakai secara berurutan dalam suatu lagu, bisa sederhana, bisa kompleks
+**Harmoni** adalah 2 atau lebih nada yang dibunyikan secara bersamaan, teman yang menemani melodi supaya tidak terasa sepi.
+
+- **Chord:** Gabungan 3 atau lebih nada yang dibunyikan secara bersamaan, dan merupakan pondasi dalam lagu.
+
+## Jenis-jenis chord
+
+| Chord | Rumus | Rasanya |
+| :--- | :--- | :--- |
+| **Major** | 1 – 3 – 5 | Terang, ceria |
+| **Minor** | 1 – b3 – 5 | Sedih, sendu |
+| **Diminished** | 1 – b3 – b5 | Tegang, gelisah |
+| **Augmented** | 1 – 3 – #5 | Aneh, melayang |
+| **Dan lain-lain** | Berbagai kombinasi | Tergantung lagunya |
+
+- **Chord Progression:** Susunan chord yang dipakai secara berurutan dalam suatu lagu, bisa sederhana, bisa kompleks.
 
 !harmoni.png
 
-# Timbre
+> **Coba pikirkan:** Mainkan atau dengarkan chord Major lalu Minor dari nada dasar yang sama. Rasanya langsung berubah, padahal hanya satu nada yang digeser setengah langkah.
 
-> “Jenis Suara atau Warna nada”
-> 
-- Chordophone/Strings = alat musik petik
-    
-    Contoh : gitar, harp, violin, viola, etc
-    
-- Aerophone/Winds = alat musik tiup
-    
-    Contoh : seruling, terompet, klarinet, saxophone, etc
-    
-- Idiophone = alat musik getar
-    
-    Contoh : angklung, gong, marakas, xylophone, etc
-    
-- Membranophone = alat musik pukul
-    
-    Contoh : drum, kendang, gendang, timpani, etc
-    
-- Sintesizer/Electronic = alat musik elektronik
-    
-    Contoh : keyboard, drum machine, sampler, etc
-    
-    ### Klasifikasi Rentang Nada Instrumen Musik
-    
-    ### 1. Vokal Pria
-    - **Bass** : A1 – F#3 → Suara pria paling rendah.
-    - **Bariton** : A2 – A#4 → Suara sedang, antara bass dan tenor.
-    - **Tenor** : C#3 – A#5 → Suara tinggi pada pria.
-    - **Kontratenor** : G3 – D#6 → Suara sangat tinggi, mirip suara wanita.
-    ### 2. Vokal Wanita
-    - **Alto** : C3 – C5 → Suara rendah pada wanita.
-    - **Mezzo-soprano** : C3 – G#5 → Suara sedang.
-    - **Soprano** : A3 – C#7 → Suara tertinggi pada wanita.
-    ### 3. Strings (Alat Musik Gesek)
-    - **Biola** : G3 – C#7 → Suara terang dan tinggi.
-    - **Viola** : C3 – A5 → Suara lebih gelap dari biola.
-    - **Cello** : C2 – C#6 → Suara hangat, rendah hingga sedang.
-    - **Kontrabas** : E0 – F#4 → Suara paling rendah dan dalam.
-    
-    ### 4. Winds (Alat Musik Tiup)
-    
-    - **Flute (Seruling):** C4 – C7 → Suara lembut dan tinggi.
-    - **Clarinet:** D3 – G6 → Suara hangat dan bulat.
-    - **Oboe:** A3 – G6 → Suara tajam dan jelas.
-    - **Bassoon (Fagot):** C2 – D5 → Suara rendah dan berat.
-    - **Saxophone (Alto):** C#3 – G#5 → Suara lembut dan ekspresif.
-    - **Trumpet (Trompet):** E3 – B5 → Suara nyaring dan kuat.
-    - **Trombone:** E2 – C5 → Suara tebal, bisa rendah maupun sedang.
-    - **Tuba:** E1 – F4 → Suara paling rendah di keluarga brass.
+# 4. Timbre
 
-# Dinamika
+**Timbre** adalah jenis suara atau warna nada, ciri khas yang membuat kita langsung tahu itu suara gitar, bukan piano, walaupun nadanya sama.
 
-> “Kekuatan Suara/Intensitas suara”
-> 
-- PPP (pianississimo) - sangat sangat lembut
-- PP (pianissimo) - sangat lembut
-- P (piano) - lembut
-- MF (mezzo-forte) - sedang
-- F (forte) - keras
-- FF (fortissimo) - sangat keras
-- FFF (fortississimo) - sangat sangat keras
+- **Chordophone / Strings (petik):** gitar, harp, violin, viola, dan lain-lain.
+- **Aerophone / Winds (tiup):** seruling, terompet, klarinet, saxophone, dan lain-lain.
+- **Idiophone (getar):** angklung, gong, marakas, xylophone, dan lain-lain.
+- **Membranophone (pukul):** drum, kendang, gendang, timpani, dan lain-lain.
+- **Sintesiser / Electronic (elektronik):** keyboard, drum machine, sampler, dan lain-lain.
 
-# Form (Bentuk)
+## Rentang Nada
 
-> “Bentuk atau struktur musik”
-> 
+### Vokal pria
 
-### 1. **Binary Form (AB)**
+| Suara | Rentang | Keterangan |
+| :--- | :--- | :--- |
+| **Bass** | A1 – F#3 | Suara pria paling rendah |
+| **Bariton** | A2 – A#4 | Suara sedang, antara bass dan tenor |
+| **Tenor** | C#3 – A#5 | Suara tinggi pada pria |
+| **Kontratenor** | G3 – D#6 | Suara sangat tinggi, mirip suara wanita |
 
-Dua bagian, biasanya berbeda.
+### Vokal wanita
 
-Contoh: Lagu daerah **“Ampar-Ampar Pisang”** (bagian awal dan bagian reff berbeda).
+| Suara | Rentang | Keterangan |
+| :--- | :--- | :--- |
+| **Alto** | C3 – C5 | Suara rendah pada wanita |
+| **Mezzo-soprano** | C3 – G#5 | Suara sedang |
+| **Soprano** | A3 – C#7 | Suara tertinggi pada wanita |
 
-### 2. **Ternary Form (ABA)**
+### Alat Musik Gesek
 
-Tiga bagian, bagian awal diulang setelah bagian tengah.
+| Instrumen | Rentang | Keterangan |
+| :--- | :--- | :--- |
+| **Biola** | G3 – C#7 | Suara terang dan tinggi |
+| **Viola** | C3 – A5 | Suara lebih gelap dari biola |
+| **Cello** | C2 – C#6 | Suara hangat, rendah hingga sedang |
+| **Kontrabas** | E0 – F#4 | Suara paling rendah dan dalam |
 
-Contoh: **“Naik-Naik ke Puncak Gunung”** (A = naik ke puncak gunung, B = tinggi-tinggi sekali, lalu kembali ke A).
+### Alat Musik Tiup
 
-### 3. **Rondo Form (ABACA)**
-Bagian utama (A) selalu kembali, diselingi bagian lain.
+| Instrumen | Rentang | Keterangan |
+| :--- | :--- | :--- |
+| **Flute (Seruling)** | C4 – C7 | Suara lembut dan tinggi |
+| **Clarinet** | D3 – G6 | Suara hangat dan bulat |
+| **Oboe** | A3 – G6 | Suara tajam dan jelas |
+| **Bassoon (Fagot)** | C2 – D5 | Suara rendah dan berat |
+| **Saxophone (Alto)** | C#3 – G#5 | Suara lembut dan ekspresif |
+| **Trumpet (Trompet)** | E3 – B5 | Suara nyaring dan kuat |
+| **Trombone** | E2 – C5 | Suara tebal, bisa rendah maupun sedang |
+| **Tuba** | E1 – F4 | Suara paling rendah di keluarga brass |
 
-Contoh: Lagu anak **“Balonku Ada Lima”** → A (Balonku ada lima), B (Rupa-rupa warnanya), kembali A (hijau, kuning, kelabu…).
+> **Coba pikirkan:** Tutup matamu dan dengarkan satu lagu. Bisakah kamu menyebutkan tiga alat musik yang sedang berbunyi hanya dari warna suaranya?
 
-### 4. **Strophic Form**
+# 5. Dinamika
 
-Musiknya sama, liriknya beda tiap bait.
+**Dinamika** adalah kekuatan atau intensitas suara, seberapa lembut atau seberapa keras musik dimainkan.
 
-Contoh: **Lagu-lagu daerah** seperti “Bubuy Bulan” atau **lagu himne**.
+| Tanda | Nama | Artinya |
+| :---: | :--- | :--- |
+| **PPP** | pianississimo | Sangat sangat lembut |
+| **PP** | pianissimo | Sangat lembut |
+| **P** | piano | Lembut |
+| **MF** | mezzo-forte | Sedang |
+| **F** | forte | Keras |
+| **FF** | fortissimo | Sangat keras |
+| **FFF** | fortississimo | Sangat sangat keras |
 
-### 5. **Theme and Variation**
+- **Analogi gampang**
+	Dinamika itu seperti volume suara saat bercerita. Bagian yang dibisikkan membuat pendengar mendekat, bagian yang diteriakkan membuat mereka terkejut. Lagu yang datar dari awal sampai akhir terasa membosankan, sama seperti cerita yang diceritakan dengan nada yang sama terus.
 
-Tema utama dinyanyikan, lalu diubah-ubah (lebih cepat, lambat, ganti gaya).
+> **Coba pikirkan:** Di lagu favoritmu, bagian mana yang paling lembut dan bagian mana yang paling keras? Apa yang terjadi kalau bagian keras itu dimainkan dengan lembut?
 
-Contoh: Lagu **“Indonesia Raya”** sering dimainkan dengan variasi berbeda (orkestra, marching band, aransemen modern).
+# 6. Bentuk Lagu
 
-### 6. Sonata Form (Bentuk Sonata)
+**Form** adalah bentuk atau struktur musik, urutan bagian-bagiannya dari awal sampai akhir.
 
-Dipakai terutama di musik klasik (instrumen, bukan lagu pop). Isinya **3 bagian utama**:
+| Bentuk | Polanya | Contoh |
+| :--- | :--- | :--- |
+| **Binary Form** | AB, dua bagian yang berbeda | "Ampar-Ampar Pisang", bagian awal dan reff berbeda |
+| **Ternary Form** | ABA, bagian awal diulang setelah bagian tengah | "Naik-Naik ke Puncak Gunung" |
+| **Rondo Form** | ABACA, bagian utama (A) selalu kembali | "Balonku Ada Lima" |
+| **Strophic Form** | Musiknya sama, liriknya beda tiap bait | Lagu daerah seperti "Bubuy Bulan", lagu himne |
+| **Theme and Variation** | Tema utama dinyanyikan, lalu diubah-ubah | "Indonesia Raya" dalam berbagai aransemen |
+| **Sonata Form** | Exposition, Development, Recapitulation | Sonata No. 16 in C Major karya Mozart |
 
-1. **Exposition (Pembukaan):** Tema utama diperkenalkan.
-2. **Development (Pengembangan):** Tema tadi diolah, diubah-ubah, dibuat lebih menarik.
-3. **Recapitulation (Penutup):** Tema utama kembali lagi, biasanya lebih jelas atau lebih kuat.
+- **Sonata Form, lebih rinci**
+	**Exposition (Pembukaan):** tema utama diperkenalkan. **Development (Pengembangan):** tema tadi diolah dan diubah-ubah. **Recapitulation (Penutup):** tema utama kembali lagi, biasanya lebih jelas atau lebih kuat.
 
-**Contoh:** Sonata No. 16 in C Major karya Mozart.
+## Bagian-Bagian Lagu
 
-### Bagian Lagu Populer (Contoh: **Indonesia Raya**)
+- **Intro (Pembukaan):** Musik pengantar sebelum bernyanyi, bagian awal instrumen.
+- **Verse (Isi cerita):** "Indonesia tanah airku, tanah tumpah darahku…" dan "Disanalah aku berdiri, jadi pandu ibuku…"
+- **Pre-Chorus (Pendahuluan menuju reff):** "Hiduplah tanahku, hiduplah negeriku…"
+- **Chorus (Bagian inti, mudah diingat):** "Indonesia Raya, merdeka, merdeka…"
+- **Bridge (Bagian penyegar / jembatan):** Bagian yang memberi warna baru sebelum kembali ke reff.
+- **Outro (Penutup):** Bagian akhir yang menutup lagu.
 
-- **Intro (Pembukaan):** Musik pengantar sebelum nyanyi → bagian awal instrumen.
-- **Verse (Isi cerita):** “Indonesia tanah airku, tanah tumpah darahku…” “Disanalah aku berdiri, jadi pandu ibuku…”
-- **Pre-Chorus (Pendahuluan menuju reff): “**“Hiduplah tanahku, hiduplah negeriku…”
-- **Chorus (Bagian inti / mudah diingat):** “Indonesia Raya, merdeka, merdeka…”
-- **Bridge (Bagian penyegar/jembatan):**
-- **Outro (Penutup):**
+> **Coba pikirkan:** Lagu apa yang bentuknya paling mudah kamu tebak? Coba dengarkan dan tandai kapan bagian A kembali lagi setelah bagian B.
 
-# Layers (Lapisan)
+# 7. Lapisan Suara
 
-- **Homophonic** : Ada **satu melodi utama**, diiringi **akord/harmoni**.
-    
-    Contoh: Lagu pop Indonesia, misalnya **“Bento” (Iwan Fals)** — vokal utama + iringan gitar/keyboard.
-    
-- **Polyphonic** : Ada **dua atau lebih melodi berbeda** yang berjalan bersama dan saling melengkapi.
-    
-    Contoh: **paduan suara** yang menyanyikan melodi berbeda (sopran, alto, tenor, bass) tapi tetap harmonis.
-    
-- **Heterophonic** : Ada **satu melodi**, dimainkan/ dinyanyikan bersama dengan variasi.
-    
-    Contoh: Musik tradisional Indonesia seperti **gamelan** — satu lagu pokok, tapi tiap instrumen main dengan cara/variasi berbeda.
+**Layers** adalah lapisan suara, cara beberapa suara atau melodi disusun bersama dalam satu lagu.
+
+- **Homophonic:** Ada **satu melodi utama**, diiringi **akord atau harmoni**.
+	Contoh: lagu pop Indonesia, misalnya **"Bento" (Iwan Fals)**, vokal utama ditambah iringan gitar atau keyboard.
+- **Polyphonic:** Ada **dua atau lebih melodi berbeda** yang berjalan bersama dan saling melengkapi.
+	Contoh: **paduan suara** yang menyanyikan melodi berbeda (sopran, alto, tenor, bass) tapi tetap harmonis.
+- **Heterophonic:** Ada **satu melodi**, dimainkan atau dinyanyikan bersama dengan variasi.
+	Contoh: musik tradisional Indonesia seperti **gamelan**, satu lagu pokok, tapi tiap instrumen memainkan dengan cara atau variasi berbeda.
+
+**Tantangan Cepat: Dengar dan Bedah Satu Lagu**
+
+Pilih satu lagu favoritmu, dengarkan dari awal sampai akhir, lalu tulis bedah singkatmu dalam 6 baris:
+
+1. **Ritme:** berapa kira-kira temponya, cepat atau lambat, dan biramanya terasa 4/4 atau bukan?
+2. **Melodi:** bagian mana yang paling mudah kamu senandungkan tanpa lirik?
+3. **Harmoni:** chord-nya terasa ceria (Major) atau sendu (Minor)?
+4. **Timbre:** sebutkan tiga alat musik atau suara yang kamu kenali dari warnanya.
+5. **Dinamika dan bentuk:** bagian mana yang paling lembut dan paling keras, dan bentuknya lebih mirip AB, ABA, atau lagu pop dengan verse dan chorus?
+6. **Lapisan:** lagunya homophonic, polyphonic, atau heterophonic, dan kenapa?

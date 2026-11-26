@@ -2,6 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { isGeminiShareUrl } from "./gemini-image";
+
+marked.use({
+  renderer: {
+    link({ href, title, text }) {
+      const titleAttr = title ? ` title="${title}"` : "";
+      return `<a href="${href}"${titleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`;
+    },
+  },
+});
 
 export type MateriItemSetting = {
   judulMateri: string;
@@ -258,11 +268,20 @@ function preprocessGambarRingkas(isi: string, guru: string): string {
 }
 
 function preprocessGambar(isi: string): string {
-  return isi.replace(
+  const denganGambarLokal = isi.replace(
     /(!\[[^\]]*\]\()\s*(gambar\/[^)]+?)\s*(\))/g,
     (_cocok, buka: string, alamat: string) => {
       const bersih = alamat.trim();
       return `${buka}/gambar/${encodeAlamat(bersih.slice("gambar/".length))})`;
+    }
+  );
+
+  // Baris tunggal berisi tautan share Gemini (opsional diawali !) → <img>
+  return denganGambarLokal.replace(
+    /^([ \t]*(?:[-*+]\s+|\d+\.\s+)?)!?(https?:\/\/\S+)[ \t]*$/gm,
+    (cocok, awalan: string, tautan: string) => {
+      if (!isGeminiShareUrl(tautan)) return cocok;
+      return `${awalan}<img src="${escapeHtml(tautan.trim())}" alt="Gambar Gemini">`;
     }
   );
 }
@@ -290,8 +309,9 @@ function preprocessCollapsibleHeading(isi: string): string {
       // Bersihkan format bold/italic seperti **judul** di summary
       const rawTitle = match[1].trim();
       const cleanTitle = rawTitle.replace(/\*\*/g, "").replace(/__/g, "").trim();
+      const sectionId = slugify(cleanTitle);
       result.push("");
-      result.push(`<details class="materi-toggle">`);
+      result.push(`<details class="materi-toggle" id="${sectionId}">`);
       result.push(`<summary class="materi-toggle-summary"><span>${cleanTitle}</span></summary>`);
       result.push(`<div class="materi-toggle-content">`);
       result.push("");

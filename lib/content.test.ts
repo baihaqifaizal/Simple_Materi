@@ -72,6 +72,8 @@ beforeAll(() => {
       "",
       "- !sub/foto.svg",
       "",
+      "https://share.gemini.google/udfaOJnVr28T",
+      "",
     ].join("\n"),
     "02-gambar-lama.md": [
       "![musik](gambar/Musik Teori.jpeg)",
@@ -252,6 +254,11 @@ describe("sintaks gambar ringkas", () => {
   it("format lama dengan path berspasi tetap jadi /gambar/...", () => {
     const html = getMateri("uji-sintaks", "gambar-lama")!.html;
     expect(html).toContain('src="/gambar/Musik%20Teori.jpeg"');
+  });
+
+  it("link share Gemini baris sendiri otomatis jadi <img>", () => {
+    const html = getMateri("uji-sintaks", "gambar")!.html;
+    expect(html).toContain('<img src="https://share.gemini.google/udfaOJnVr28T" alt="Gambar Gemini">');
   });
 });
 

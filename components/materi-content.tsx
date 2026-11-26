@@ -49,6 +49,25 @@ export default function MateriContent({
     };
   }, [html, judul]);
 
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const hash = window.location.hash.slice(1);
+    if (!hash) return;
+
+    const el = document.getElementById(hash);
+    if (el) {
+      if (el.tagName.toLowerCase() === "details") {
+        (el as HTMLDetailsElement).open = true;
+      } else {
+        const detailsParent = el.closest("details");
+        if (detailsParent) detailsParent.open = true;
+      }
+      setTimeout(() => {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
+  }, [html]);
+
   // Event delegation: semua <img> di dalam materi bisa diketuk untuk diperbesar.
   useEffect(() => {
     const wadah = containerRef.current;
