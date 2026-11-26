@@ -36,6 +36,10 @@ tidak ada langkah manual di Cloudflare.
 1. Buat **API token** di Cloudflare: My Profile → API Tokens → Create Token,
    izin **Zone → DNS → Edit** dan **Zone → Zone → Read**.
 2. Salin `.env.example` menjadi `.env`, isi `CLOUDFLARE_API_TOKEN`.
+   Token ini khusus DNS. Untuk deploy Pages lewat token, isi juga
+   `CLOUDFLARE_PAGES_TOKEN` dengan token berizin
+   **Account → Cloudflare Pages → Edit**. Kalau dikosongkan, deploy memakai
+   sesi `npx wrangler login` di komputer ini.
 3. Jalankan dashboard (`menu.cmd` → `[1]`).
 4. Tambah guru → folder `guru/<nama>/`, record
    `CNAME <nama>.manurhidma.my.id → simple-materi.pages.dev`, dan deploy

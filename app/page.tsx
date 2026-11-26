@@ -3,6 +3,7 @@ import SiteHeader from "@/components/site-header";
 import PelajaranCard from "@/components/pelajaran-card";
 import SiteFooter from "@/components/site-footer";
 import { FadeIn, Stagger } from "@/components/motion";
+import TeksBertaut from "@/components/teks-bertaut";
 import { BookOpen, Megaphone, Sparkles } from "lucide-react";
 
 export default function Home() {
@@ -62,7 +63,7 @@ export default function Home() {
                     Pemberitahuan Guru
                   </h2>
                   <p className="mt-1 text-sm font-semibold leading-relaxed text-foreground/90">
-                    {s.pemberitahuan}
+                    <TeksBertaut teks={s.pemberitahuan} />
                   </p>
                 </div>
               </div>

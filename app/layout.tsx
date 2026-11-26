@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const s = getSettings(activeGuru());
-  const scriptNoFlash = `(function(){try{var t=localStorage.getItem('tema');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
+  const scriptNoFlash = `(function(){try{var t=localStorage.getItem('tema');if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
   return (
     <html
       lang="id"

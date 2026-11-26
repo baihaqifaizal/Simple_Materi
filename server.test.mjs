@@ -258,3 +258,38 @@ describe("dashboard", () => {
     expect(html).toContain("manurhidma.my.id");
   });
 });
+
+describe("PUT /api/guru/:id/settings", () => {
+  it("menimpa settings.json sehingga pelajaran yang dihapus hilang dari file", async () => {
+    const dir = path.join(guruDir, "boy");
+    fs.mkdirSync(path.join(dir, "md"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "settings.json"),
+      JSON.stringify(
+        {
+          namaGuru: "Boy",
+          pelajaran: [
+            { judul: "Pelajaran A", kelas: "X", visible: "active", materi: [] },
+            { judul: "Pelajaran B", kelas: "XI", visible: "active", materi: [] },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+
+    const res = await fetch(`${base}/api/guru/boy/settings`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        namaGuru: "Boy",
+        pelajaran: [{ judul: "Pelajaran A", kelas: "X", visible: "active", materi: [] }],
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const diDisk = JSON.parse(fs.readFileSync(path.join(dir, "settings.json"), "utf8"));
+    expect(diDisk.pelajaran.map((p) => p.judul)).toEqual(["Pelajaran A"]);
+    expect(JSON.stringify(diDisk)).not.toContain("Pelajaran B");
+  });
+});

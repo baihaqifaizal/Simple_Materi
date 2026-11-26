@@ -1,0 +1,19 @@
+{
+  "namaGuru": "Agus Aminudin",
+  "judulSitus": "Materi Pembelajaran Pak Agus Aminudin",
+  "deskripsi": "Portal materi dan tugas siswa untuk pelajaran Pak Agus Aminudin",
+  "fotoProfil": "profile.jpg",
+  "pemberitahuan": "Selamat datang siswa-siswi! Silakan pelajari materi yang tersedia.",
+  "temaWarna": "biru",
+  "pelajaran": [
+    {
+      "judul": "Pelajaran X Semester 1",
+      "materi": [
+        {
+          "judulMateri": "Pengenalan Materi",
+          "file": "pengenalan.md"
+        }
+      ]
+    }
+  ]
+}

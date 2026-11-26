@@ -185,8 +185,7 @@
       "daily-notes:Open today's daily note": false,
       "templates:Insert template": false,
       "command-palette:Open command palette": false,
-      "bases:Create new base": false,
-      "youtube-native:Open YouTube panel": false
+      "bases:Create new base": false
     }
   },
   "active": "901623d242282ecf",

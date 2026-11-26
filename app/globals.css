@@ -544,17 +544,23 @@ article.prose li {
   padding-left: 4.25rem;
 }
 
-/* Rata Kanan-Kiri (Justify) untuk Semua Konten Materi */
-article.prose {
-  text-align: justify;
-}
-
+/* Rata Kanan-Kiri (Justify) Khusus Teks Biasa (tidak berlaku untuk Heading H1, H2, H3, H4, H5, H6) */
 article.prose p,
 article.prose li,
 article.prose blockquote {
   text-align: justify;
   text-justify: inter-word;
 }
+
+article.prose h1,
+article.prose h2,
+article.prose h3,
+article.prose h4,
+article.prose h5,
+article.prose h6 {
+  text-align: left;
+}
+
 
 
 

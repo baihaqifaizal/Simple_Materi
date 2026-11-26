@@ -1,5 +1,6 @@
 import http from "node:http";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { exec, spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
@@ -14,8 +15,10 @@ import {
 const PORT = 3001;
 const SUBDOMAIN_RE = /^[a-z0-9][a-z0-9_-]{0,62}$/;
 const RESERVED_SUBDOMAINS = new Set(["www", "app", "api", "materi"]);
-const DEPLOY_CMD =
-  'node build-all.mjs && npx wrangler pages deploy dist --project-name="simple-materi" --branch="main" --commit-dirty=true';
+const DEPLOY_PROJECT = "simple-materi";
+// Wrangler memuat .env otomatis. Deploy dijalankan dari folder netral agar
+// CLOUDFLARE_API_TOKEN (khusus DNS) tidak dipakai untuk Pages.
+const DEPLOY_CWD = path.join(os.tmpdir(), "simple-materi-deploy");
 
 const ALLOWED_ORIGIN = `http://localhost:${PORT}`;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -85,9 +88,36 @@ function killProcessTree(child) {
   child.kill("SIGKILL");
 }
 
+function ringkasPesanGagal(output) {
+  const bersih = output.replace(/\x1b\[[0-9;]*m/g, "");
+  const baris = bersih
+    .split(/\r?\n/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  const penting = baris.find((b) =>
+    /Authentication error|Unauthorized|permission|Invalid|Error:/i.test(b)
+  );
+  return (penting ?? baris.at(-1) ?? "").slice(0, 180);
+}
+
 function runDeploy() {
   return new Promise((resolve) => {
-    const child = spawn(DEPLOY_CMD, { shell: true, windowsHide: true });
+    fs.mkdirSync(DEPLOY_CWD, { recursive: true });
+
+    const env = { ...process.env };
+    if (env.CLOUDFLARE_PAGES_TOKEN) {
+      env.CLOUDFLARE_API_TOKEN = env.CLOUDFLARE_PAGES_TOKEN;
+    } else {
+      delete env.CLOUDFLARE_API_TOKEN;
+    }
+
+    const dist = path.resolve("dist");
+    const perintah =
+      `node build-all.mjs && npx wrangler pages deploy "${dist}"` +
+      ` --project-name="${DEPLOY_PROJECT}" --branch="main"` +
+      ` --commit-dirty=true --cwd "${DEPLOY_CWD}"`;
+
+    const child = spawn(perintah, { shell: true, windowsHide: true, env });
     let output = "";
     let settled = false;
 
@@ -110,8 +140,17 @@ function runDeploy() {
     child.stderr.on("data", collect);
     child.on("error", (err) => finish({ ok: false, error: err.message }));
     child.on("close", (code) => {
-      if (code === 0) finish({ ok: true, output });
-      else finish({ ok: false, error: `Deploy gagal (exit ${code})`, output });
+      if (code === 0) {
+        finish({ ok: true, output });
+        return;
+      }
+
+      const ringkas = ringkasPesanGagal(output);
+      finish({
+        ok: false,
+        error: `Deploy gagal (exit ${code})${ringkas ? `: ${ringkas}` : ""}`,
+        output,
+      });
     });
   });
 }
@@ -613,8 +652,16 @@ export function getDashboardHtml() {
                 <input id="guiDeskripsi" class="w-full p-2 border-2 border-black rounded-md text-sm bg-white">
               </div>
               <div class="sm:col-span-2">
-                <label class="block text-xs font-black uppercase mb-1">Pemberitahuan Guru (Pengumuman)</label>
-                <textarea id="guiPemberitahuan" rows="2" class="w-full p-2 border-2 border-black rounded-md text-sm bg-white"></textarea>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-black uppercase">Pemberitahuan Guru (Pengumuman)</label>
+                  <button type="button" onclick="sisipkanLinkPemberitahuan()" class="neu-btn text-[11px] bg-yellow-300 hover:bg-yellow-400 text-black px-2 py-0.5 rounded font-black border border-black shadow-[1px_1px_0px_#000]">
+                    🔗 Sisipkan Link [TEKS](url)
+                  </button>
+                </div>
+                <textarea id="guiPemberitahuan" rows="2" class="w-full p-2 border-2 border-black rounded-md text-sm bg-white" placeholder="Contoh: Kisi Kisi ASAS Pelajaran saya bisa di lihat [DISINI](https://boy.manurhidma.my.id/pelajaran/kisi-kisi-semester-1/)"></textarea>
+                <p class="text-[11px] text-gray-500 mt-1 font-medium">
+                  💡 Tips: Format <code>[TEKS](link)</code> membuat teks bisa diklik langsung oleh siswa (misal: <code>[DISINI](https://...)</code>).
+                </p>
               </div>
             </div>
           </div>
@@ -794,6 +841,7 @@ export function getDashboardHtml() {
     let activeGuruId = null;
     let activeMdFile = null;
     let currentSettings = null;
+    const openPelajaran = new Set();
 
     // Toast UI
     function showToast(msg, icon = '✅') {
@@ -871,6 +919,7 @@ export function getDashboardHtml() {
       const data = await res.json();
       if (data.success) {
         currentSettings = data.settings;
+        openPelajaran.clear();
         renderGuiForm(currentSettings);
         document.getElementById('rawJsonEditor').value = JSON.stringify(currentSettings, null, 2);
       }
@@ -884,6 +933,18 @@ export function getDashboardHtml() {
       document.getElementById('guiPemberitahuan').value = s.pemberitahuan || '';
 
       renderPelajaranList();
+    }
+
+    function sisipkanLinkPemberitahuan() {
+      const ta = document.getElementById("guiPemberitahuan");
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const sel = ta.value.substring(start, end) || "DISINI";
+      const url = prompt("Masukkan URL/Link tujuan:", "https://");
+      if (!url) return;
+      const tag = "[" + sel + "](" + url.trim() + ")";
+      ta.setRangeText(tag, start, end, "end");
+      ta.focus();
     }
 
     function renderPelajaranList() {
@@ -907,12 +968,13 @@ export function getDashboardHtml() {
 
         const isHidden = pel.visible === "hidden";
         const kelasVal = pel.kelas || "";
+        const isOpen = openPelajaran.has(pIdx);
         return \`
           <div class="neu-box-sm \${isHidden ? "bg-gray-100/80 opacity-75 border-dashed" : "bg-yellow-50/70"} p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex-1 min-w-[280px] flex items-center gap-2">
                 <button type="button" onclick="togglePelajaranAccordion(\${pIdx})" class="text-xs font-black px-1.5 py-0.5 rounded border border-black bg-white hover:bg-yellow-200" title="Expand/Collapse Materi">
-                  <span id="arrowPelajaran_\${pIdx}">▶</span>
+                  <span id="arrowPelajaran_\${pIdx}">\${isOpen ? "▼" : "▶"}</span>
                 </button>
                 <span class="bg-[#FFE500] border-2 border-black font-black text-xs px-2 py-0.5 rounded">Rombel</span>
                 <input type="text" class="flex-1 font-black text-sm p-1.5 bg-white border-2 border-black rounded-md" value="\${pel.judul || ''}" placeholder="Nama Pelajaran (misal: Seni X Semester 1)" onchange="updatePelajaranJudul(\${pIdx}, this.value)">
@@ -939,7 +1001,7 @@ export function getDashboardHtml() {
             </div>
 
             <!-- List Materi dalam Pelajaran (Collapsible - Default Collapse) -->
-            <div id="materiContainer_\${pIdx}" class="space-y-2 pt-2 border-t border-black/20 hidden">
+            <div id="materiContainer_\${pIdx}" class="space-y-2 pt-2 border-t border-black/20 \${isOpen ? "" : "hidden"}">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-black uppercase text-gray-600">Modul Materi Siswa (\${(pel.materi || []).length})</span>
                 <button onclick="openModalTambahMateri(\${pIdx})" class="neu-btn bg-[#4ADE80] px-2.5 py-0.5 rounded text-[11px] font-black">+ Tambah Materi</button>
@@ -971,10 +1033,35 @@ export function getDashboardHtml() {
       const arrow = document.getElementById('arrowPelajaran_' + pIdx);
       if (el.classList.contains('hidden')) {
         el.classList.remove('hidden');
+        openPelajaran.add(pIdx);
         if (arrow) arrow.innerText = '▼';
       } else {
         el.classList.add('hidden');
+        openPelajaran.delete(pIdx);
         if (arrow) arrow.innerText = '▶';
+      }
+    }
+
+    // Simpan settings ke server tanpa menunggu tombol "Simpan".
+    async function simpanSettingsOtomatis(pesanSukses) {
+      if (!activeGuruId || !currentSettings) return;
+      try {
+        const res = await fetch(\`/api/guru/\${activeGuruId}/settings\`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentSettings)
+        });
+        const data = await res.json();
+        if (data.success === false) {
+          showToast(data.error || 'Gagal menyimpan pengaturan', '❌');
+          return;
+        }
+        document.getElementById('rawJsonEditor').value = JSON.stringify(currentSettings, null, 2);
+        await loadGurus();
+        await loadMdList(activeGuruId);
+        if (pesanSukses) showToast(pesanSukses);
+      } catch (e) {
+        showToast('Gagal menyimpan pengaturan', '❌');
       }
     }
 
@@ -985,7 +1072,7 @@ export function getDashboardHtml() {
       document.getElementById('inputVisiblePelajaran').value = 'active';
       openModal('modalTambahPelajaran');
     }
-    function submitTambahPelajaran() {
+    async function submitTambahPelajaran() {
       const nama = document.getElementById('inputNamaPelajaran').value.trim();
       const kelas = document.getElementById('inputKelasPelajaran').value;
       const visible = document.getElementById('inputVisiblePelajaran').value;
@@ -999,29 +1086,32 @@ export function getDashboardHtml() {
       });
       closeModal('modalTambahPelajaran');
       renderPelajaranList();
-      showToast('Pelajaran berhasil ditambahkan!');
+      await simpanSettingsOtomatis('Pelajaran berhasil ditambahkan!');
     }
-    function updatePelajaranJudul(pIdx, val) {
+    async function updatePelajaranJudul(pIdx, val) {
       currentSettings.pelajaran[pIdx].judul = val;
+      await simpanSettingsOtomatis();
     }
-    function updatePelajaranKelas(pIdx, val) {
+    async function updatePelajaranKelas(pIdx, val) {
       currentSettings.pelajaran[pIdx].kelas = val;
+      await simpanSettingsOtomatis();
     }
-    function togglePelajaranVisible(pIdx) {
+    async function togglePelajaranVisible(pIdx) {
       const cur = currentSettings.pelajaran[pIdx].visible;
       const next = cur === 'hidden' ? 'active' : 'hidden';
       currentSettings.pelajaran[pIdx].visible = next;
       renderPelajaranList();
-      showToast(\"Status diubah menjadi \" + (next === 'hidden' ? 'Hidden (Sembunyi)' : 'Active (Tampil)'));
+      await simpanSettingsOtomatis(\"Status diubah menjadi \" + (next === 'hidden' ? 'Hidden (Sembunyi)' : 'Active (Tampil)'));
     }
     function konfirmasiHapusPelajaran(pIdx) {
       showConfirmModal({
         title: 'Hapus Rombel Pelajaran',
         message: \`Yakin ingin menghapus rombel '\${currentSettings.pelajaran[pIdx].judul}' beserta seluruh materinya?\`,
-        onConfirm: () => {
+        onConfirm: async () => {
           currentSettings.pelajaran.splice(pIdx, 1);
+          openPelajaran.clear();
           renderPelajaranList();
-          showToast('Rombel pelajaran dihapus');
+          await simpanSettingsOtomatis('Rombel pelajaran dihapus');
         }
       });
     }
@@ -1037,7 +1127,7 @@ export function getDashboardHtml() {
       const slug = judul.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_');
       document.getElementById('inputNamaFileMd').value = slug ? slug + '.md' : '';
     }
-    function submitTambahMateri() {
+    async function submitTambahMateri() {
       const pIdx = parseInt(document.getElementById('targetPelajaranIndex').value, 10);
       const judul = document.getElementById('inputJudulMateri').value.trim();
       let file = document.getElementById('inputNamaFileMd').value.trim();
@@ -1052,22 +1142,26 @@ export function getDashboardHtml() {
         judulMateri: judul,
         file: file
       });
+      openPelajaran.add(pIdx);
       closeModal('modalTambahMateri');
       renderPelajaranList();
-      showToast('Modul materi ditambahkan!');
+      await simpanSettingsOtomatis('Modul materi ditambahkan!');
     }
-    function updateMateriJudul(pIdx, mIdx, val) {
+    async function updateMateriJudul(pIdx, mIdx, val) {
       currentSettings.pelajaran[pIdx].materi[mIdx].judulMateri = val;
+      await simpanSettingsOtomatis();
     }
-    function updateMateriFile(pIdx, mIdx, val) {
+    async function updateMateriFile(pIdx, mIdx, val) {
       let f = val.trim();
       if (f && !f.endsWith('.md')) f += '.md';
       currentSettings.pelajaran[pIdx].materi[mIdx].file = f;
+      await simpanSettingsOtomatis();
     }
-    function hapusMateri(pIdx, mIdx) {
+    async function hapusMateri(pIdx, mIdx) {
       currentSettings.pelajaran[pIdx].materi.splice(mIdx, 1);
+      openPelajaran.add(pIdx);
       renderPelajaranList();
-      showToast('Materi dihapus dari daftar');
+      await simpanSettingsOtomatis('Materi dihapus dari daftar');
     }
 
         async function triggerDeploy() {
@@ -1172,20 +1266,7 @@ export function getDashboardHtml() {
       currentSettings.deskripsi = document.getElementById('guiDeskripsi').value.trim();
       currentSettings.pemberitahuan = document.getElementById('guiPemberitahuan').value.trim();
 
-      try {
-        const res = await fetch(\`/api/guru/\${activeGuruId}/settings\`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(currentSettings)
-        });
-        const data = await res.json();
-        showToast(data.message || 'Perubahan tersimpan!');
-        document.getElementById('rawJsonEditor').value = JSON.stringify(currentSettings, null, 2);
-        loadGurus();
-        loadMdList(activeGuruId);
-      } catch (e) {
-        showToast('Gagal menyimpan pengaturan', '❌');
-      }
+      await simpanSettingsOtomatis('Perubahan tersimpan!');
     }
 
     async function saveRawJson() {

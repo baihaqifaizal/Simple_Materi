@@ -3,7 +3,7 @@
   "judulSitus": "Materi Pembelajaran Pak Boy",
   "deskripsi": "Portal materi dan tugas siswa untuk pelajaran Pak Boy",
   "fotoProfil": "profile.jpg",
-  "pemberitahuan": "Selamat datang siswa-siswi! Silakan pelajari materi sesuai jenjang kelas dan semester masing-masing.",
+  "pemberitahuan": "Kisi Kisi ASAS Pelajaran saya bisa di lihat [DISINI](https://boy.manurhidma.my.id/pelajaran/kisi-kisi-semester-1/)",
   "temaWarna": "biru",
   "pelajaran": [
     {
@@ -195,6 +195,33 @@
         {
           "judulMateri": "Desain Aplikasi dan Web",
           "file": "1_xii_informatika_desain-aplikasi-web.md"
+        }
+      ]
+    },
+    {
+      "judul": "Kisi-Kisi Semester 1",
+      "kelas": "X",
+      "visible": "active",
+      "materi": [
+        {
+          "judulMateri": "Kisi-Kisi Coding dan AI",
+          "file": "kisi_kisi_coding_x.md"
+        },
+        {
+          "judulMateri": "Kisi Kisi Informatika xii",
+          "file": "kisi_kisi_informatika_xii.md"
+        },
+        {
+          "judulMateri": "Kisi Kisi Seni Kelas X",
+          "file": "kisi_kisi_seni_x.md"
+        },
+        {
+          "judulMateri": "Kisi Kisi Seni Kelas XI",
+          "file": "kisi_kisi_seni_xi.md"
+        },
+        {
+          "judulMateri": "Kisi Kisi Seni Kelas XII",
+          "file": "kisi_kisi_seni_xii.md"
         }
       ]
     }
