@@ -1,7 +1,7 @@
 ---
 judul: "Sistem Komputer"
 tanggal: "2026-11-26"
-ringkasan: "Komputer bukan cuma mesin: hardware, software, dan brainware bekerja sebagai satu sistem. Kenali CPU dan bus, piramida software, peran manusia, dan tiga hukum yang mengikat semuanya."
+ringkasan: "Komputer bukan cuma mesin: hardware, software, dan brainware bekerja sebagai satu sistem. Kenali CPU, hierarki memori, perangkat masukan dan keluaran, piramida software, peran manusia, dan tiga hukum yang mengikat semuanya."
 ---
 
 **Sistem komputer** adalah gabungan elemen fisik, logis, dan manusia yang bekerja sama menerima data, memprosesnya, menyimpan hasilnya, dan menghasilkan informasi. Kata "sistem" berarti: kalau satu komponen tidak ada atau rusak, seluruh perangkat tidak bisa berfungsi sebagaimana mestinya.
@@ -15,16 +15,22 @@ Semua perangkat komputasi di dunia, dari superkomputer sampai pembuat kopi otoma
 - **Output:** hasilnya keluar lewat perangkat keluaran, misalnya layar atau lampu yang menyala.
 - **Storage:** data dan hasil disimpan di memori untuk dipakai lagi.
 
+!sistem-komputer.png
+
 > **Bayangkan ini:** Kamu menekan tombol lampu. Tekanan jarimu adalah *input*, mikrokontroler memproses sinyalnya, dan lampu yang menyala adalah *output*. Satu siklus IPOS yang sama terjadi miliaran kali per detik di dalam laptopmu.
 
 # 2. Hardware
 
-Hardware adalah seluruh bagian fisik komputer yang bisa disentuh, dilihat, dan diukur. Semua hardware terbagi dalam empat blok dasar, dan otaknya adalah **CPU (Central Processing Unit)**:
+Hardware adalah seluruh bagian fisik komputer yang bisa disentuh, dilihat, dan diukur. Semua hardware terbagi dalam empat blok dasar.
 
-<img src="https://pic.rmb.bdstatic.com/bjh/down/35d468f15b36e3dcd8d6c0875cc278e4.png" alt="Prosesor CPU diangkat dari soketnya di atas motherboard hijau" />
+## CPU
+
+**CPU (Central Processing Unit)** adalah otak utama pengendali eksekusi instruksi.
+
+!https://pic.rmb.bdstatic.com/bjh/down/35d468f15b36e3dcd8d6c0875cc278e4.png
 
 - **ALU (Arithmetic Logic Unit)**
-	Melakukan perhitungan matematika (+, -, ×, ÷) dan logika (AND, OR, NOT).
+	Melakukan perhitungan matematika (+, -, Ã—, Ã·) dan logika (AND, OR, NOT).
 - **CU (Control Unit)**
 	Mengatur lalu lintas data dan memberi perintah ke komponen lain.
 - **Register**
@@ -32,37 +38,69 @@ Hardware adalah seluruh bagian fisik komputer yang bisa disentuh, dilihat, dan d
 
 Pada mikrokontroler, CPU dikemas bersama komponen lain dalam satu chip tunggal yang disebut **SoC (System on Chip)** atau **MCU (Microcontroller Unit)**.
 
-Komponen berkomunikasi lewat **bus**: *Parallel Bus* mengirim banyak bit sekaligus dan sangat cepat (PCIe, DDR), sedangkan *Serial Bus* mengirim bit demi bit secara berurutan dan lebih efisien (USB, Thunderbolt).
-
 Tonton cara kerja CPU dari dalam, dari Crash Course:
 
 :::youtube FZGugFqdr60
 
-| Kriteria | PC / Server | Smartphone | Mikrokontroler |
-| :--- | :--- | :--- | :--- |
-| **Arsitektur CPU** | x86-64 / ARM64 | ARM64 | AVR / ARM Cortex-M |
-| **Frekuensi Clock** | 2,5–5,5 GHz | 1,8–3,4 GHz | 16–240 MHz |
-| **RAM** | 8–128 GB | 4–16 GB | 2 KB–520 KB |
-| **Sistem Operasi** | Windows, Linux | Android, iOS | Bare-Metal / FreeRTOS |
+## Memori
 
-## Memori dan Penyimpanan
+Sistem penyimpanan data terbagi menjadi memori kerja (volatile) dan memori permanen (non-volatile).
 
-CPU butuh tempat menyimpan data yang sedang dikerjakan dan data yang disimpan lama. Tiga jenis memori ini punya peran yang berbeda:
+!https://img.myloview.com/murals/electronic-collection-computer-random-access-memory-ram-modu-700-70835938.jpg
 
-<img src="https://img.myloview.com/murals/electronic-collection-computer-random-access-memory-ram-modu-700-70835938.jpg" alt="Kepingan memori RAM hijau dengan chip hitam dan kontak emas di tepinya" />
+- **Volatile (hilang saat listrik mati)**
+	- **RAM (Random Access Memory):** tempat menyimpan program dan data yang sedang aktif dijalankan.
+	- **SRAM (Static RAM):** dipakai sebagai cache pada PC atau sebagai RAM utama pada mikrokontroler karena kecepatannya sangat tinggi, namun mahal.
+- **Non-Volatile (tetap ada saat listrik mati)**
+	- **ROM / Flash Memory:** tempat menyimpan kode program utama (firmware atau Sistem Operasi).
+	- **Storage Secondary:** SSD/HDD pada PC, eMMC/UFS pada smartphone, atau EEPROM/Flash internal pada mikrokontroler.
 
-- **RAM (Random Access Memory)**
-	Meja kerja CPU: cepat, tapi isinya hilang begitu listrik mati. Semakin besar RAM, semakin banyak aplikasi bisa dibuka bersamaan.
-- **ROM / Flash**
-	Buku resep yang tersimpan: isinya tidak hilang saat listrik mati. Di sinilah firmware dan sistem operasi disimpan.
-- **Storage (SSD / HDD)**
-	Gudang penyimpanan: kapasitasnya paling besar, tapi lebih lambat dari RAM. SSD jauh lebih cepat dari HDD karena tidak punya bagian yang bergerak.
+!sistem-penyimpanan.png
 
-> **Coba pikirkan:** HP-mu punya RAM 8 GB, sedangkan Arduino hanya 2 KB. Kenapa Arduino tetap bisa bekerja dengan baik untuk menyalakan lampu dan membaca sensor?
+> **Coba pikirkan:** RAM itu seperti meja kerja: cepat, tapi isinya hilang begitu listrik mati. Storage itu seperti gudang: kapasitasnya besar, tapi lebih lambat. Kenapa komputer butuh keduanya, bukan salah satu saja?
+
+## Perangkat Masukan
+
+Alat untuk memasukkan data dari luar ke dalam sistem.
+
+- **Komputer/HP:** keyboard, mouse, touchscreen, mikrofon, kamera.
+- **Mikrokontroler:** tombol push-button, sensor suhu, sensor jarak, sensor potensio (analog).
+
+## Perangkat Keluaran
+
+Alat untuk menampilkan atau menyampaikan hasil olahan sistem ke dunia luar.
+
+- **Komputer/HP:** monitor display, speaker, printer.
+- **Mikrokontroler:** LED, layar OLED/LCD I2C, buzzer suara, motor DC/servo, relay.
+
+!input-output.png
+
+## Bus dan Protokol
+
+Hardware tidak bekerja sendiri-sendiri; mereka dihubungkan oleh jalur komunikasi data yang disebut **bus**. *Parallel Bus* mengirim banyak bit sekaligus dan sangat cepat (PCIe, DDR), sedangkan *Serial Bus* mengirim bit demi bit secara berurutan dan lebih efisien (USB, Thunderbolt).
+
+!sistem-bus.png
+
+## Von Neumann vs Harvard
+
+Dua cara mengatur memori di dalam komputer:
+
+| Arsitektur | Cara Kerja | Dipakai Di |
+| :--- | :--- | :--- |
+| **Von Neumann** | Program dan data disimpan dalam satu memori yang sama | PC, laptop, smartphone |
+| **Harvard** | Memori program dan memori data terpisah, sehingga CPU bisa mengambil keduanya sekaligus | Mikrokontroler (Arduino, ESP32) |
+
+!arsitektur-komputer.png
+
+> **Coba pikirkan:** Kenapa mikrokontroler memakai arsitektur Harvard, sedangkan laptop memakai Von Neumann? Petunjuknya: mikrokontroler hanya menjalankan satu program yang sama berulang-ulang.
 
 # 3. Software
 
-Software adalah sekumpulan instruksi yang memberi tahu hardware apa yang harus dilakukan. Hardware tanpa software ibarat tubuh tanpa jiwa. Lapisan software tersusun seperti piramida:
+Software adalah sekumpulan instruksi, data, atau program terstruktur yang memberi tahu hardware apa yang harus dilakukan. Hardware tanpa software ibarat tubuh tanpa jiwa.
+
+## Hirarki Software
+
+Lapisan software tersusun seperti piramida:
 
 | Lapisan | Isi | Contoh |
 | :--- | :--- | :--- |
@@ -72,57 +110,143 @@ Software adalah sekumpulan instruksi yang memberi tahu hardware apa yang harus d
 | **Level 1: Firmware** | Perangkat lunak paling dasar | BIOS / UEFI, bootloader Arduino |
 | **Level 0: Hardware** | Komponen fisik | Transistor, silikon |
 
-- **Firmware dan Bootloader**
-	Software paling dasar di memori non-volatile. Tugasnya menghidupkan dan menginisialisasi hardware. Di PC namanya BIOS/UEFI, di mikrokontroler namanya bootloader.
-- **Driver dan HAL (Hardware Abstraction Layer)**
-	Driver adalah penerjemah antara OS dan hardware. HAL menyembunyikan kerumitan kode mesin agar ramah manusia: tanpa HAL kamu harus menulis alamat register, dengan HAL cukup `digitalWrite(13, HIGH)` dan lampu LED menyala.
-- **Sistem Operasi**
-	OS bertindak sebagai pengelola sumber daya. **GPOS** (Windows, Linux, Android) dirancang untuk multitasking berat dan tampilan kaya visual. **RTOS** (FreeRTOS, VxWorks) dipakai di sistem tertanam seperti rem ABS mobil dan alat medis karena menjamin tugas selesai tepat waktu sampai skala mikrodetik. **Bare-Metal** berarti tanpa OS sama sekali, program berjalan dalam loop tak berujung `void setup()` dan `void loop()`.
+!hierarki-software.png
+
+## Firmware dan Bootloader
+
+Software paling dasar di memori non-volatile. Tugasnya menghidupkan dan menginisialisasi hardware. Di PC namanya BIOS/UEFI, di mikrokontroler namanya bootloader.
+
+## Driver dan HAL
+
+Driver adalah penerjemah antara OS dan hardware. HAL (*Hardware Abstraction Layer*) menyembunyikan kerumitan kode mesin agar ramah manusia: tanpa HAL kamu harus menulis alamat register, dengan HAL cukup `digitalWrite(13, HIGH)` dan lampu LED menyala.
+
+!lapisan-software.png
+
+## Sistem Operasi
+
+OS bertindak sebagai pengelola sumber daya (*Resource Manager*) seluruh sistem komputer.
+
+- **General Purpose OS (GPOS - Windows, Linux, Android, macOS)**
+	Dirancang untuk multitasking berat, efisiensi ruang, dan antarmuka kaya visual. Memakai *Non-Deterministic Scheduling* (waktu respon tidak dijamin presisi hingga milidetik).
+- **Real-Time Operating System (RTOS - FreeRTOS, VxWorks)**
+	Dipakai pada sistem tertanam atau mikrokontroler mahir (rem ABS mobil, drone, alat medis). Bersifat *Deterministic*: menjamin tugas selesai tepat waktu hingga skala mikrodetik.
+- **Bare-Metal Programming (Tanpa OS)**
+	Pemrograman langsung pada mikrokontroler sederhana (misal Arduino dasar). Program berjalan dalam loop tak berujung (*Infinite Loop*) berupa `void setup()` dan `void loop()`.
+
+!sistem-software.png
 
 > **Coba pikirkan:** Kenapa rem ABS mobil memakai RTOS, bukan Windows? Apa yang terjadi kalau pengereman terlambat sepersekian detik karena OS sedang sibuk membuka aplikasi lain?
 
 # 4. Brainware
 
-Brainware adalah manusia di balik sistem, dengan lima peran utama:
+Brainware adalah manusia yang terlibat dalam merancang, membangun, mengoperasikan, memelihara, dan memanfaatkan sistem komputer.
 
-- **System Architect dan Hardware Engineer:** merancang arsitektur PCB dan memilih chip yang sesuai.
-- **Firmware dan Embedded Engineer:** menulis kode tingkat rendah (C/C++, Assembly) untuk sensor dan perangkat tertanam.
-- **Software dan Application Developer:** menulis aplikasi tingkat atas (Python, Java, JavaScript) yang berinteraksi dengan manusia atau cloud.
-- **System Administrator dan DevOps:** menjaga keandalan sistem, server, keamanan jaringan, dan pembaruan.
-- **End User:** memakai hasil akhir sistem untuk mendukung pekerjaan sehari-hari.
+## Peran Brainware
 
-Manusia berinteraksi dengan komputer lewat empat cara: **GUI** (jendela visual, ikon, tombol), **CLI** (teks perintah di terminal), **Physical HMI** (layar sentuh industri, tombol panel, LED), dan **Serial Telemetry** (monitor serial, misalnya Arduino Serial Monitor).
+1. **System Architect dan Hardware Engineer**
+	Merancang arsitektur papan sirkuit (PCB), memilih chip CPU/MCU yang sesuai, dan merancang topologi komunikasi data.
+2. **Firmware dan Embedded Software Engineer**
+	Menulis kode tingkat rendah (C/C++, Assembly) untuk mengendalikan register, sensor, dan komunikasi perangkat tertanam.
+3. **Software dan Application Developer**
+	Menulis aplikasi tingkat atas (Python, Java, C#, JS) yang berinteraksi dengan manusia atau sistem cloud.
+4. **System Administrator dan DevOps**
+	Menjaga keandalan sistem, server, keamanan jaringan, dan manajemen pembaruan software.
+5. **End User (Pengguna Akhir)**
+	Menggunakan hasil akhir sistem komputer untuk mendukung pekerjaan sehari-hari.
 
-## Satu Tugas, Tiga Perangkat
+!sistem-brainware.png
 
-Tugas yang sama, menyalakan lampu saat tombol ditekan, dikerjakan tiga perangkat dengan cara yang sangat berbeda:
+## Antarmuka dengan Komputer
 
-| Perangkat | Brainware | Hardware | Software |
-| :--- | :--- | :--- | :--- |
-| **PC Windows** | Klik ikon "Lampu ON" dengan mouse | Sinyal lewat USB, perintah dikirim lewat Wi-Fi | Driver USB, Windows, aplikasi Smart Home |
-| **Arduino** | Tekan push button fisik di pin D2 | Tegangan berubah 5V ke 0V | Kode C++ langsung, LED menyala |
-| **ESP32 (IoT)** | Tekan tombol di HP atau saklar fisik | SoC memproses Wi-Fi dan pin sekaligus | RTOS: Core 0 urus Wi-Fi, Core 1 urus logika, lalu relay menyalakan lampu 220V |
+Brainware berinteraksi dengan hardware dan software lewat antarmuka:
 
-PC melewati ribuan lapisan abstraksi dan miliaran transistor untuk tugas yang sama. Arduino menyelesaikannya dengan tiga langkah. Keduanya benar, tinggal pilih yang sesuai dengan kebutuhan.
+- **GUI (Graphical User Interface):** jendela visual, ikon, tombol pada monitor PC/HP.
+- **CLI (Command Line Interface):** teks perintah berbasis terminal.
+- **Physical HMI (Human-Machine Interface):** layar sentuh industri, tombol panel, indikator LED pada mesin cuci/mobil.
+- **Serial Telemetry Interface:** layar monitor serial (misal Arduino Serial Monitor) untuk inspeksi logika perangkat mikrokontroler.
+
+!sistem-hci.png
+
+# 5. Satu Tugas, Tiga Perangkat
+
+Mari kita lihat bagaimana keempat pilar bekerja dalam 3 perangkat yang berbeda untuk menyelesaikan tugas yang serupa: **menyalakan lampu ketika tombol ditekan**.
+
+## PC Windows
+
+1. **Brainware:** pengguna mengklik ikon "Lampu ON" di aplikasi Smart Home menggunakan mouse.
+2. **Hardware Input:** mouse mengirim sinyal pergerakan dan klik melalui bus USB ke CPU.
+3. **Software:** driver USB menangani interupsi hardware, OS Windows meneruskan pesan klik ke aplikasi Smart Home, lalu aplikasi mengirim perintah data melalui kartu Wi-Fi.
+4. **Hardware Output:** kartu Wi-Fi memancarkan gelombang radio ke jaringan.
+5. **Sistem:** seluruh proses melibatkan ribuan lapisan abstraksi software dan miliaran transistor.
+
+!sistem-dekstop.png
+
+## Arduino
+
+1. **Brainware:** teknisi menekan sakelar push button fisik yang terhubung ke pin D2.
+2. **Hardware Input:** perubahan tegangan listrik dari 5V ke 0V (Low) terjadi pada pin GPIO D2.
+3. **Software:** kode C++ membaca kondisi register dan mengubah register output:
+
+```cpp
+if (digitalRead(2) == LOW) {
+  digitalWrite(13, HIGH);
+}
+```
+
+4. **Hardware Output:** pin D13 mengeluarkan tegangan 5V yang menyalakan lampu LED.
+5. **Sistem:** sangat cepat (hitungan mikrodetik), efisien, tanpa OS, langsung mengeksekusi hardware.
+
+!sistem-baremetal.png
+
+## ESP32
+
+1. **Brainware:** pengguna menekan tombol via aplikasi HP atau sakelar fisik.
+2. **Software (Dual Layer):** RTOS pada ESP32 membagi tugas: Core 0 mengurus komunikasi Wi-Fi/MQTT, Core 1 mengurus pemrosesan logika tombol.
+3. **Hardware:** SoC ESP32 memproses data dari Wi-Fi sekaligus pin input.
+4. **Output:** pin GPIO mengaktifkan komponen relay untuk menyalakan lampu daya tinggi 220V.
+
+!sistem iot.png
+
+> **Coba pikirkan:** PC melewati ribuan lapisan abstraksi untuk tugas yang sama, Arduino menyelesaikannya dalam tiga langkah. Keduanya benar, tinggal pilih yang sesuai dengan kebutuhan. Kapan kamu butuh PC, dan kapan cukup Arduino?
+
+# 6. Perbandingan
 
 > **Bayangkan ini:** Restoran adalah analogi sistem komputer. Hardware adalah dapur dan kompornya, software adalah buku resep dan SOP-nya, brainware adalah koki, pelayan, dan pelanggannya, dan sistem adalah operasional restoran itu sendiri yang membuat pesanan menjadi makanan siap makan.
 
-Tiga hukum yang mengikat semuanya:
-
-1. **Prinsip Abstraksi:** semakin tinggi tingkatan software, semakin mudah dipahami manusia, tetapi semakin jauh dari kontrol langsung hardware.
-2. **Prinsip Keterbatasan Hardware:** software sejago apa pun tidak bisa melampaui batasan fisik hardware, seperti kapasitas memori dan frekuensi clock.
-3. **Prinsip Human Centric:** seanggih apa pun sistem dirancang, kinerjanya dinilai dari sejauh mana ia menyelesaikan masalah manusia.
-
-**Tantangan Cepat: Kartu Spesifikasi**
-
-Ambil HP-mu sendiri dan isi kartu ini (cek di Pengaturan > Tentang Ponsel):
-
-| Komponen | Spesifikasimu | Lapisan apa? |
+| Komponen Sistem | Analogi Restoran | Fungsi dalam Sistem |
 | :--- | :--- | :--- |
-| CPU | | Hardware |
-| RAM | | Hardware |
-| Penyimpanan | | Hardware |
-| Sistem Operasi | | Software |
-| 3 aplikasi favorit | | Software |
+| **Hardware** | Dapur, kompor, bahan makanan, piring | Elemen fisik tempat proses terjadi. |
+| **Software** | Buku resep dan Standar Operasional (SOP) | Aturan logis tentang cara mengolah input menjadi output. |
+| **Brainware** | Koki, pelayan, dan pelanggan | Pengendali, pembuat, dan penikmat hasil proses. |
+| **Sistem** | Operasional keseluruhan restoran | Alur kerja yang membuat pesanan pelanggan bisa menjadi makanan siap makan. |
 
-Terakhir, jawab: kalau RAM HP-mu penuh, komponen apa yang pertama kali terasa lambat, dan kenapa?
+!konsep-sistem.png
+
+| Kriteria Sistem | Komputer Desktop / Server | Smartphone Modern | Mikrokontroler (ESP32/Arduino) |
+| :--- | :--- | :--- | :--- |
+| **Arsitektur CPU** | x86-64 (Intel/AMD) / ARM64 | ARM64 / RISC-V | AVR (8-bit) / Xtensa 32-bit / ARM Cortex-M |
+| **Frekuensi Clock** | 2,5â€“5,5 GHz | 1,8â€“3,4 GHz | 16â€“240 MHz |
+| **Kapasitas RAM** | 8â€“128 GB (DDR4/DDR5) | 4â€“16 GB (LPDDR5) | 2 KB (Arduino)â€“520 KB (ESP32) |
+| **Penyimpanan Kode** | SSD NVMe / HDD (SATA) | Flash Memory (UFS/eMMC) | Internal Flash (32KBâ€“16MB) |
+| **Sistem Operasi** | Windows, Linux, macOS | Android, iOS | Bare-Metal / FreeRTOS |
+| **Interaksi I/O Utama** | Monitor, keyboard, PCIe | Touchscreen, sensor motion | GPIO pin, sensor serial, relay |
+| **Sumber Daya** | Listrik AC 220V (100Wâ€“1000W) | Baterai Li-ion (5Wâ€“15W) | Baterai/USB (0,05Wâ€“1W) |
+
+Tiga hukum utama sistem komputer:
+
+1. **Prinsip Abstraksi:** semakin tinggi tingkatan software (aplikasi visual), semakin mudah dipahami manusia, tetapi semakin jauh dari kontrol langsung hardware.
+2. **Prinsip Keterbatasan Hardware:** software sejago apa pun tidak dapat melampaui batasan fisik hardware (kapasitas memori, batas frekuensi clock, dan jumlah arus listrik).
+3. **Prinsip Human Centric:** seanggih apa pun hardware dan software dirancang, kinerjanya dinilai dari sejauh mana sistem tersebut menyelesaikan masalah atau membantu Brainware (manusia).
+
+**Tantangan Cepat: Lacak Satu Ketukan**
+
+Pilih satu tindakan sederhana, misalnya mengetik satu huruf di keyboard atau mengetuk ikon aplikasi di HP. Lacak perjalanannya lewat tabel ini:
+
+| Tahap | Apa yang terjadi? | Komponen apa? |
+| :--- | :--- | :--- |
+| Input | | |
+| Process | | |
+| Output | | |
+| Storage | | |
+
+Lalu jawab: di tahap mana brainware berperan, di tahap mana software berperan, dan apa yang terjadi kalau salah satu komponennya rusak?

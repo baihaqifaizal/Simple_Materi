@@ -72,7 +72,13 @@ beforeAll(() => {
       "",
       "- !sub/foto.svg",
       "",
-      "https://share.gemini.google/udfaOJnVr28T",
+      "!https://share.gemini.google/udfaOJnVr28T",
+      "",
+      "!https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4",
+      "",
+      "!https://example.com/foto.jpg",
+      "",
+      "https://share.gemini.google/tanpa-seru",
       "",
     ].join("\n"),
     "02-gambar-lama.md": [
@@ -256,9 +262,23 @@ describe("sintaks gambar ringkas", () => {
     expect(html).toContain('src="/gambar/Musik%20Teori.jpeg"');
   });
 
-  it("link share Gemini baris sendiri otomatis jadi <img>", () => {
-    const html = getMateri("uji-sintaks", "gambar")!.html;
-    expect(html).toContain('<img src="https://share.gemini.google/udfaOJnVr28T" alt="Gambar Gemini">');
+  it("link gambar eksternal & share Gemini dengan ! jadi <img>, tanpa ! tetap link biasa", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const html = getMateri("uji-sintaks", "gambar")!.html;
+      expect(html).toContain('<img src="https://share.gemini.google/udfaOJnVr28T" alt="Gambar Gemini">');
+      expect(html).toContain(
+        '<img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4" alt="Gambar">'
+      );
+      expect(html).toContain('<img src="https://example.com/foto.jpg" alt="Gambar">');
+      expect(html).toContain('<a href="https://share.gemini.google/tanpa-seru"');
+      const peringatanUrl = warnSpy.mock.calls.some((args) =>
+        String(args[0]).includes("https://example.com/foto.jpg")
+      );
+      expect(peringatanUrl).toBe(false);
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });
 

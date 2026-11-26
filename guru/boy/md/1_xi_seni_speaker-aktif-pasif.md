@@ -12,7 +12,7 @@ Sebelum masuk ke perbedaan cara instalasi, kita harus memahami dulu apa yang ada
 
 Suara manusia punya rentang frekuensi yang berbeda dengan dentuman drum atau petikan gitar. Karena satu jenis komponen tidak bisa memproduksi seluruh rentang frekuensi dengan sempurna, di dalam kotak speaker dibagi menjadi beberapa komponen (disebut *driver*):
 
-<img src="https://www.aemree.com/fup/img/260611/1-2606111645204Z.jpg" alt="Berbagai driver speaker berukuran besar dan kecil, woofer dan tweeter, tertata di atas permukaan hitam" />
+!https://www.aemree.com/fup/img/260611/1-2606111645204Z.jpg
 
 - **Tweeter (Driver Frekuensi Tinggi)**
 	Komponen berukuran kecil yang memproduksi suara berdenting halus, tajam, dan tinggi (frekuensi *treble*). Contoh suara: simbal drum, desis huruf "S", atau melodi biola tinggi.

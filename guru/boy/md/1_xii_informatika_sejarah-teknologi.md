@@ -14,8 +14,10 @@ Bayangkan hidup tanpa smartphone, tanpa internet, bahkan tanpa listrik. Sulit di
 	Manusia purba menciptakan alat sederhana dari batu yang masih kasar untuk berburu, memotong daging, dan memproses makanan. Mereka juga memakai kayu, tanduk binatang, dan tulang untuk alat yang sedikit lebih kompleks.
 - **Revolusi Pertanian (Neolitikum)**
 	Manusia mulai bercocok tanam dan mengubah pola hidupnya dari nomaden (berpindah-pindah berburu) menjadi masyarakat agraris yang menetap. Alat seperti kapak, pisau, dan penggiling biji-bijian diciptakan untuk mendukung pertanian dan pembangunan, memicu lonjakan populasi yang pesat.
-	
+
 !zaman-batu.png
+
+
 
 ## Zaman Logam
 
@@ -34,10 +36,8 @@ Bayangkan hidup tanpa smartphone, tanpa internet, bahkan tanpa listrik. Sulit di
 	Masa kebangkitan intelektual yang penuh pemikiran inovatif, eksplorasi baru, ledakan pengetahuan, dan cara berpikir yang rasional.
 - **Revolusi Industri Pertama**
 	Ditandai pemanfaatan batu bara sebagai sumber energi utama industri. Manufaktur yang awalnya memakai tenaga manual manusia bergeser besar-besaran menjadi produksi berbasis mesin, melipatgandakan efisiensi dan menjadi landasan industri modern.
-	
-!https://share.gemini.google/udfaOJnVr28T
 
-<img src="https://secureimages.teach12.com/tgc/images/m2/wondrium/courses/8190/8190-L20.jpg" alt="Lokomotif uap tua berwarna sepia dari era Revolusi Industri" />
+!https://secureimages.teach12.com/tgc/images/m2/wondrium/courses/8190/8190-L20.jpg
 
 > 💡 **Tahukah Kamu?** Abacus atau sempoa yang sering kita lihat hari ini adalah cikal bakal kalkulator dan komputer modern yang kamu gunakan saat ini. Prinsip kerja logika matematikanya tetap sama!
 
@@ -90,7 +90,7 @@ Saat ini kita hidup di era Revolusi Industri 4.0, di mana teknologi digital teri
 - **Kemudahan Akses Informasi**
 	Dahulu mencari materi belajar membutuhkan waktu lama di perpustakaan. Sekarang, dengan internet dan mesin pencari, informasi apa pun bisa ditemukan dalam hitungan detik, memudahkan kita belajar secara mandiri (*self-regulated learning*).
 
-<img src="https://www.rexoerp.com/assets/image/start-up/industry-4-0.png" alt="Ilustrasi pabrik pintar dengan lengan robot yang terhubung ke cloud IoT dan data" />
+!https://www.rexoerp.com/assets/image/start-up/industry-4-0.png
 
 | Era | Penemuan Utama | Bahan Baku Dominan | Teknologi Utama |
 | :--- | :--- | :--- | :--- |
@@ -114,7 +114,7 @@ Saat ini kita hidup di era Revolusi Industri 4.0, di mana teknologi digital teri
 
 Di masa depan, **Artificial Intelligence (AI)** akan sepenuhnya terhubung dengan **Big Data** yang berisi seluruh pengetahuan manusia. Manusia tidak perlu lagi pusing menyelesaikan masalah rumit sendirian; supercomputer berkecepatan tinggi akan membantu mempercepat penemuan vaksin medis, rumus matematika, maupun teori fisika baru.
 
-<img src="https://bernardmarr.com/wp-content/uploads/2025/08/humanoid-robots.jpeg" alt="Robot humanoid putih dengan rangkaian dan kabel yang terlihat di dalam kepalanya" />
+!https://bernardmarr.com/wp-content/uploads/2025/08/humanoid-robots.jpeg
 
 Otomatisasi akan mendominasi berbagai sektor industri masa depan:
 

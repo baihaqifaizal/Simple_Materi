@@ -12,7 +12,7 @@ Melihat mixer audio dengan ratusan tombol warna-warni memang bisa membuat pemula
 
 Setiap channel di mixer adalah **satu baris vertikal dari atas ke bawah** yang berisi semua kontrol untuk satu sumber suara, misalnya satu mikrofon vokal. Dari atas ke bawah, urutannya selalu sama:
 
-<img src="https://primary.jwwb.nl/pexels/25/25988423.jpeg?enable-io=true&enable=upscale&fit=bounds&width=1200" alt="Close-up mixer audio dengan deretan knop, tombol mute, dan fader putih" />
+!https://primary.jwwb.nl/pexels/25/25988423.jpeg?enable-io=true&enable=upscale&fit=bounds&width=1200
 
 - **Gain / Trim (paling atas):** Mengatur sensitivitas input, seberapa peka mikrofon menangkap suara.
 - **EQ (tengah atas):** Mengatur warna suara, High, Mid, dan Low.

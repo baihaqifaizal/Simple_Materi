@@ -40,9 +40,41 @@ if ($Deploy -and $Provider -eq "cloudflare") {
         exit 1
     }
 
-    Write-Host "`n[*] Melakukan 1-Klik Deploy ke Cloudflare Pages (Project: simple-materi)..." -ForegroundColor Cyan
-    npx wrangler pages deploy dist --project-name="simple-materi" --branch="main" --commit-dirty=true
-    if ($LASTEXITCODE -eq 0) {
+    # Wrangler memuat .env otomatis dari cwd. Jalankan di folder netral agar
+    # CLOUDFLARE_API_TOKEN (khusus DNS) tidak dipakai untuk Pages.
+    $deployCwd = Join-Path ([System.IO.Path]::GetTempPath()) "simple-materi-deploy"
+    New-Item -ItemType Directory -Path $deployCwd -Force | Out-Null
+    $distDir = (Resolve-Path "dist").Path
+
+    $pagesToken = $env:CLOUDFLARE_PAGES_TOKEN
+    if ([string]::IsNullOrWhiteSpace($pagesToken) -and (Test-Path ".env")) {
+        $match = Get-Content ".env" | Where-Object { $_ -match '^\s*CLOUDFLARE_PAGES_TOKEN\s*=\s*(.+)$' } | Select-Object -First 1
+        if ($match -and $match -match '^\s*CLOUDFLARE_PAGES_TOKEN\s*=\s*(.+)$') {
+            $pagesToken = $Matches[1].Trim().Trim('"').Trim("'")
+        }
+    }
+
+    $hadApiToken = Test-Path Env:CLOUDFLARE_API_TOKEN
+    $prevApiToken = $env:CLOUDFLARE_API_TOKEN
+    try {
+        if (-not [string]::IsNullOrWhiteSpace($pagesToken)) {
+            $env:CLOUDFLARE_API_TOKEN = $pagesToken
+        } elseif ($hadApiToken) {
+            Remove-Item Env:CLOUDFLARE_API_TOKEN
+        }
+
+        Write-Host "`n[*] Melakukan 1-Klik Deploy ke Cloudflare Pages (Project: simple-materi)..." -ForegroundColor Cyan
+        npx wrangler pages deploy "$distDir" --project-name="simple-materi" --branch="main" --commit-dirty=true --cwd "$deployCwd"
+        $deployExit = $LASTEXITCODE
+    } finally {
+        if ($hadApiToken) {
+            $env:CLOUDFLARE_API_TOKEN = $prevApiToken
+        } elseif (Test-Path Env:CLOUDFLARE_API_TOKEN) {
+            Remove-Item Env:CLOUDFLARE_API_TOKEN
+        }
+    }
+
+    if ($deployExit -eq 0) {
         Write-Host "`n========================================================" -ForegroundColor Green
         Write-Host "[OK] DEPLOY BERHASIL KE CLOUDFLARE PAGES!" -ForegroundColor Green
         Write-Host "     Project Cloudflare : simple-materi" -ForegroundColor Cyan
@@ -52,7 +84,7 @@ if ($Deploy -and $Provider -eq "cloudflare") {
     } else {
         Write-Host "[X] Gagal deploy ke Cloudflare Pages." -ForegroundColor Red
     }
-    exit $LASTEXITCODE
+    exit $deployExit
 }
 
 # --- Build & Deploy Legacy / Firebase (Opsional) ---

@@ -21,7 +21,7 @@ Setiap sistem cerdas bekerja melalui tiga tahapan yang berputar terus:
 3. **Output (Bertindak):** Aktuator atau penggerak melakukan tindakan nyata di dunia fisik.
 	- *Analogi manusia:* Otot kaki menekan pedal rem sampai kendaraan berhenti.
 
-<img src="https://www.orangevolt.in/cdn/shop/files/street_light.jpg?v=1741168669&width=2048" alt="Lampu jalan menyala di malam hari di jalan yang sepi" />
+!https://www.orangevolt.in/cdn/shop/files/street_light.jpg?v=1741168669&width=2048
 
 - **Kuncinya**
 	Sensor itu indra, mikrokontroler itu otak, aktuator itu tangan. Kalau salah satu tidak ada, siklusnya putus dan sistemnya tidak bisa bekerja.

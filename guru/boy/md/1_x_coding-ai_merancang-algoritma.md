@@ -31,7 +31,7 @@ Ada dua cara kreatif yang paling populer untuk menuliskan algoritma tanpa komput
 
 **Flowchart** adalah representasi visual dari sebuah algoritma: langkah-langkahnya digambar dengan simbol-simbol khusus yang dihubungkan tanda panah. Mata kita langsung bisa melihat logika bercabang atau berulang, tanpa membaca kalimat panjang.
 
-<img src="https://ferret-one.akamaized.net/images/686f2ca80d40fb048b9307a3/original.jpeg" alt="Tangan sedang menggambar flowchart di atas kertas" />
+!https://ferret-one.akamaized.net/images/686f2ca80d40fb048b9307a3/original.jpeg
 
 ## Simbol-simbol dasar
 

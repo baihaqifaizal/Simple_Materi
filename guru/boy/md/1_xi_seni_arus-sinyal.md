@@ -19,7 +19,7 @@ Alur wajib audio selalu sama, dari yang paling sederhana sampai sound system pan
 - **Output (ujung kran / semburan)**
 	Alat yang mengubah kembali sinyal listrik yang telah diproses menjadi getaran suara udara yang bisa didengar telinga. Contoh: speaker aktif, speaker pasif, atau headphone.
 
-<img src="https://www1.wellesley.edu/sites/default/files/assets/departments/art/images/audiorecording-mixer.jpg" alt="Mixer audio profesional dengan deretan fader dan tombol" />
+!https://www1.wellesley.edu/sites/default/files/assets/departments/art/images/audiorecording-mixer.jpg
 
 Tonton cara mengatur mixer dari nol, dari colokan input sampai speaker, ini:
 
@@ -85,7 +85,7 @@ Pernahkah kamu mendengar suara dengung konstan (hum atau buzz) yang mengganggu d
 | | Unbalanced | Balanced |
 | :--- | :--- | :--- |
 | **Isi kabel** | 1 inti sinyal + ground | 2 inti sinyal + ground pelindung |
-| **Panjang aman** | Maksimal 3–5 meter | 20–50 meter tetap bersih |
+| **Panjang aman** | Maksimal 3ï¿½5 meter | 20ï¿½50 meter tetap bersih |
 | **Contoh kabel** | Jack TS gitar, RCA | XLR mikrofon, TRS balanced |
 | **Musuhnya** | Dengung (hum) dari listrik sekitar | Hampir tidak ada |
 
@@ -93,7 +93,7 @@ Tonton penjelasan balanced dan unbalanced ini, kenapa yang satu berdengung dan y
 
 :::youtube g7Pd6NdgX80
 
-> **Golden rule kabel:** Gunakan kabel XLR (Balanced) untuk semua jalur mikrofon atau kabel panjang antar-perangkat. Batasi penggunaan kabel jack TS gitar (Unbalanced) maksimal sepanjang 3–5 meter saja, dari sumber instrumen ke colokan terdekat.
+> **Golden rule kabel:** Gunakan kabel XLR (Balanced) untuk semua jalur mikrofon atau kabel panjang antar-perangkat. Batasi penggunaan kabel jack TS gitar (Unbalanced) maksimal sepanjang 3ï¿½5 meter saja, dari sumber instrumen ke colokan terdekat.
 
 **Tantangan Cepat: Simulasi Darurat, Lacak Sumbatannya**
 

@@ -12,7 +12,7 @@ Saat program makin besar, dua masalah muncul: datanya makin banyak, dan kodenya 
 
 **Array** adalah kumpulan banyak nilai sejenis yang disimpan dalam satu nama, dengan tiap nilai punya nomor urut yang disebut **Indeks**. Penomoran indeks hampir selalu **dimulai dari 0**, bukan dari 1.
 
-<img src="https://thehoarde.blob.core.windows.net/product-images/merchant-found-1671b-main-638011144002461032.jpg" alt="Lemari laci kayu bernomor, tiap laci punya nomor urut" />
+!https://thehoarde.blob.core.windows.net/product-images/merchant-found-1671b-main-638011144002461032.jpg
 
 ## Contoh 1: array nilai siswa
 
@@ -57,7 +57,7 @@ Kode yang panjang sampai ribuan baris akan berantakan kalau ditulis menumpuk di 
 
 **Fungsi** mirip prosedur, tetapi setelah selesai, fungsi **wajib mengembalikan (*return*) satu nilai hasil** ke pemanggilnya.
 
-<img src="https://i.pinimg.com/originals/dd/a6/80/dda6803bfdd6cb62a01cdaa9644697e7.jpg" alt="Blender berisi jus jeruk segar dengan buah-buahan di sampingnya" />
+!https://i.pinimg.com/originals/dd/a6/80/dda6803bfdd6cb62a01cdaa9644697e7.jpg
 
 > **Analogi fungsi:** Mesin blender buah. Kita masukkan bahan (*input*: mangga, gula, es batu), mesin memprosesnya, lalu mengembalikan hasil (*output/return*) berupa segelas jus mangga yang siap diminum.
 

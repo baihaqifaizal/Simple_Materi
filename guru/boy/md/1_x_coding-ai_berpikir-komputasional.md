@@ -30,7 +30,7 @@ Tonton dulu keempat pilar ini dijelaskan dengan contoh sehari-hari:
 
 **Dekomposisi** adalah memecah satu masalah besar menjadi bagian-bagian kecil yang lebih mudah dikelola. Kalau dilihat sekaligus, masalah besar membuat kita bingung dan stres. Kalau dipotong kecil-kecil, kita bisa menyelesaikannya satu per satu.
 
-<img src="https://cdn.shopify.com/s/files/1/0656/8915/7844/files/1_a234c72e-288e-45d3-89c6-be2c5a8356c0.jpg?v=1736838102" alt="Pizza yang sudah dipotong-potong, tiap orang mengambil satu potong" />
+!https://cdn.shopify.com/s/files/1/0656/8915/7844/files/1_a234c72e-288e-45d3-89c6-be2c5a8356c0.jpg?v=1736838102
 
 - **Analogi gampang**
 	Masalah besar seperti pizza utuh yang susah dimakan sekaligus. Potong kecil-kecil, makan satu potong demi satu potong sampai habis.
@@ -53,7 +53,7 @@ Setiap tim menyelesaikan bagiannya, maka acara besar itu terwujud dengan sukses.
 
 **Pengenalan Pola** adalah kemampuan melihat kesamaan, keteraturan, atau tren dari masalah yang pernah kita hadapi. Orang yang belajar dari masa lalu bisa memprediksi solusi yang tepat dengan lebih cepat.
 
-<img src="https://www.homestratosphere.com/wp-content/uploads/2026/08/taking-back-down-rain-bugs-got-0a2s0p.jpg" alt="Jemuran di tali jemuran saat awan badai gelap datang" />
+!https://www.homestratosphere.com/wp-content/uploads/2026/08/taking-back-down-rain-bugs-got-0a2s0p.jpg
 
 - **Analogi gampang**
 	Pola itu seperti lagu yang nadanya berulang. Sekali hafal polanya, kamu bisa menebak nada berikutnya.
@@ -85,7 +85,7 @@ Di peta bus, kita tidak perlu melihat gambar pohon, rumah penduduk, atau warna g
 
 **Algoritma** adalah susunan langkah-langkah logis dan berurutan untuk menyelesaikan suatu tugas. Kuncinya adalah kejelasan: langkahnya tidak boleh membingungkan dan harus runtut dari awal hingga akhir.
 
-<img src="https://msubbu.academy/pluginfile.php/3204/mod_book/chapter/7022/Maggi-BoilingWater.jpg" alt="Mi instan sedang direbus dalam panci berisi air mendidih" />
+!https://msubbu.academy/pluginfile.php/3204/mod_book/chapter/7022/Maggi-BoilingWater.jpg
 
 - **Analogi gampang**
 	Algoritma seperti resep masakan. Kalau langkahnya dibalik, hasilnya bisa gagal, meskipun bahan dan tujuannya sama.

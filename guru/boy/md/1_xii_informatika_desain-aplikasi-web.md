@@ -12,7 +12,7 @@ Perkembangan teknologi dan internet sudah mengubah cara aplikasi dan web diranca
 
 Dalam ekosistem aplikasi dan web modern, pengembang tidak lagi harus membeli atau memelihara komputer server fisik sendiri. Semuanya disediakan lewat model layanan **"as a Service" (aaS)**:
 
-<img src="https://d2csxpduxe849s.cloudfront.net/media/469BA343-4BDA-4DA8-82EFE0F61A0F858A/F2B14AF3-9ED6-4F06-BE8B3E11F1D29811/webimage-4CD2CC30-5199-4826-9579B856400789C7.jpg" alt="Lorong panjang pusat data dengan deretan rak server di kedua sisi" />
+!https://d2csxpduxe849s.cloudfront.net/media/469BA343-4BDA-4DA8-82EFE0F61A0F858A/F2B14AF3-9ED6-4F06-BE8B3E11F1D29811/webimage-4CD2CC30-5199-4826-9579B856400789C7.jpg
 
 | Model | Artinya | Analogi Ruko | Contoh Nyata |
 | :--- | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ Ketiganya sering bekerja bersama dalam satu aplikasi. Sensor IoT mengumpulkan da
 
 Aplikasi dan web yang bagus bukan cuma soal tampilannya yang cantik. Tiga hal yang paling menentukan apakah sebuah aplikasi nyaman dipakai:
 
-<img src="https://jornadamarketing.com.br/wp-content/uploads/2024/03/jornada-marketing-mobile-first.2-768x512.jpg" alt="Satu situs web yang sama tampil rapi di laptop, tablet, dan HP" />
+!https://jornadamarketing.com.br/wp-content/uploads/2024/03/jornada-marketing-mobile-first.2-768x512.jpg
 
 - **Cepat dimuat**
 	Pengguna menutup halaman yang loading-nya lebih dari tiga detik. Gambar yang diperkecil dan kode yang rapi membuat aplikasi terasa ringan.

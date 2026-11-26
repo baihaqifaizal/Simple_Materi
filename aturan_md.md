@@ -104,14 +104,16 @@ Gunakan garis vertikal (`|`) dan tanda hubung (`-`) untuk memisahkan kolom dan b
 Aplikasi menyediakan 2 metode pemanggilan gambar:
 
 ### A. Format Gambar Ringkas (Disarankan)
-Cukup ketik tanda seru `!` langsung diikuti nama file gambar yang ada di folder `guru/<guru>/gambar/`:
+Cukup ketik tanda seru `!` langsung diikuti nama file gambar di folder `guru/<guru>/gambar/` **atau** URL gambar eksternal (termasuk link share Gemini):
 ```markdown
 !akustik-ruangan.png
+!https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4
+!https://share.gemini.google/udfaOJnVr28T
 ```
-*Sistem otomatis mendeteksi file, memasang URL `src="/gambar/akustik-ruangan.png"`, dan memberi atribut `alt` sesuai nama file.*
+*Untuk file lokal, sistem otomatis memasang URL `src="/gambar/akustik-ruangan.png"`. Untuk link eksternal (`!https://...`), wajib diawali `!` agar tidak dianggap link biasa; khusus link share Gemini, sistem otomatis mengambil gambar aslinya saat build/render.*
 
-### B. Format Gambar Standar Markdown (Lokal & Eksternal)
-Untuk gambar dari internet/URL eksternal, gunakan sintaks standar Markdown:
+### B. Format Gambar Standar Markdown (Dengan Keterangan Alt)
+Jika ingin menyertakan keterangan `alt` khusus atau mengatur ukuran dengan HTML, gunakan sintaks standar Markdown atau tag `<img>`:
 ```markdown
 ![Keterangan Gambar](https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4)
 ```
@@ -119,11 +121,6 @@ atau dengan tag HTML `<img>` langsung:
 ```html
 <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4" alt="Deskripsi Foto" width="600" />
 ```
-> [!NOTE]
-> Format ringkas `!nama-file.png` **khusus** untuk file lokal di folder `guru/<guru>/gambar/`. Untuk gambar eksternal (link dari internet), gunakan format standar `![alt](https://...)` atau tag `<img src="https://...">`.
->
-> **Khusus Gambar dari Gemini (`share.gemini.google`):**
-> Anda bisa langsung menempelkan link share gambar dari chat Gemini (misalnya `https://share.gemini.google/udfaOJnVr28T`), baik dengan format `![Keterangan](https://share.gemini.google/...)`, `<img src="https://share.gemini.google/...">`, maupun langsung di satu baris sendiri (`https://share.gemini.google/...`). Sistem otomatis mengambil gambar aslinya saat build/render.
 
 
 

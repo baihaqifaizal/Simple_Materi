@@ -8,7 +8,7 @@ Suara pada dasarnya adalah **getaran mekanis yang merambat melalui media udara**
 
 Memahami fisika suara berarti memahami kenapa suara di lapangan terbuka terdengar beda dengan suara di kelas yang kosong.
 
-<img src="https://img.genial.ly/61e53c165bafef0018f7bb6c/41c16b7b-e456-483b-b934-cdfe967c611d.jpeg" alt="Speaker yang memancarkan gelombang suara berwarna biru" />
+!https://img.genial.ly/61e53c165bafef0018f7bb6c/41c16b7b-e456-483b-b934-cdfe967c611d.jpeg
 
 > **Bayangkan ini:** Suara itu seperti bola yang dilempar ke dalam ruangan. Kalau dindingnya keras seperti keramik dan kaca, bola itu memantul ke sana ke mari tanpa berhenti. Kalau dindingnya empuk seperti gorden dan karpet, bola itu langsung berhenti. Ruanganmu menentukan nasib suaramu.
 
@@ -66,7 +66,7 @@ Di dalam ruangan seperti ruang kelas atau aula, suara menabrak dinding, lantai, 
 
 Jika kamu ditugaskan memasang sound system di ruang kelas yang kosong dan suaranya sangat bergaung, jangan buru-buru membeli busa peredam mahal. Terapkan logika rekayasa akustik alami berikut:
 
-<img src="https://nycdn.nyehandel.se/store_8d169a65-ea92-42ca-a4dd-493908a8531f/images/w0ZM1PAjYyTRb3XLUNHIQQnrYbYeZybTAClZYIe7.jpg" alt="Ruang kelas kosong dengan dinding panel akustik berbentuk kotak-kotak" />
+!https://nycdn.nyehandel.se/store_8d169a65-ea92-42ca-a4dd-493908a8531f/images/w0ZM1PAjYyTRb3XLUNHIQQnrYbYeZybTAClZYIe7.jpg
 
 - **Tutup gorden jendela:** Kaca adalah pemantul suara yang sangat kejam. Menutup gorden kain yang tebal membantu menyerap pantulan frekuensi tinggi (High) secara signifikan.
 - **Manfaatkan benda berpori:** Bentangkan karpet di lantai tempat duduk atau tumpuk beberapa tas kain di sudut ruangan. Kursi berlapis busa atau kerumunan siswa di dalam kelas bertindak sebagai penyerap (absorber) suara alami yang sangat efektif.

@@ -8,7 +8,7 @@ Meskipun kita tidak mengetik kode langsung di komputer, memahami bagaimana struk
 
 Struktur logika ini **universal** dan berlaku di hampir semua bahasa pemrograman di dunia. Sekali paham logikanya, pindah bahasa hanya tinggal belajar penulisannya saja.
 
-<img src="https://images.pexels.com/photos/7172094/pexels-photo-7172094.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="Seseorang sedang belajar menulis kode program di laptop" />
+!https://images.pexels.com/photos/7172094/pexels-photo-7172094.jpeg?auto=compress&cs=tinysrgb&h=650&w=940
 
 - **Tiga hal yang akan kamu kuasai**
 	**Variabel** untuk menyimpan informasi, **Percabangan** untuk mengambil keputusan, dan **Perulangan** untuk mengulang pekerjaan tanpa menulisnya berkali-kali.
@@ -22,7 +22,7 @@ Struktur logika ini **universal** dan berlaku di hampir semua bahasa pemrograman
 
 Setiap toples hanya boleh diisi oleh jenis barang tertentu. Jenis barang inilah yang disebut **Tipe Data**.
 
-<img src="https://assets.benable.com/rec_object_photos/32940209/full_size/21363708cc2125efc593.webp" alt="Toples kaca berlabel di dapur berisi berbagai bahan makanan" />
+!https://assets.benable.com/rec_object_photos/32940209/full_size/21363708cc2125efc593.webp
 
 ## Jenis tipe data dasar
 
@@ -74,7 +74,7 @@ Salah satu kelebihan utama komputer dibandingkan manusia adalah komputer tidak p
 
 Logika perulangan dipakai agar kita tidak perlu menulis baris perintah yang sama berulang kali.
 
-<img src="https://www.snackinginsneakers.com/wp-content/uploads/2023/05/track-pace-1.jpg" alt="Seorang pelari berlari di lintasan atletik" />
+!https://www.snackinginsneakers.com/wp-content/uploads/2023/05/track-pace-1.jpg
 
 ## A. For Loop: sudah tahu berapa kali
 

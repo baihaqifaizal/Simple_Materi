@@ -246,6 +246,7 @@ function preprocessGambarRingkas(isi: string, guru: string): string {
   return isi.replace(
     POLA_GAMBAR_RINGKAS,
     (cocok, awalan: string, nama: string, ekstensi: string) => {
+      if (/^https?:\/\//i.test(nama.trim())) return cocok;
       const lengkap = `${nama}.${ekstensi}`;
       const ketemu = cariGambar(guru, lengkap);
       if (!ketemu) {
@@ -276,12 +277,13 @@ function preprocessGambar(isi: string): string {
     }
   );
 
-  // Baris tunggal berisi tautan share Gemini (opsional diawali !) → <img>
+  // Baris tunggal !<url> → <img> (kecuali URL YouTube; tanpa ! tetap menjadi link biasa)
   return denganGambarLokal.replace(
-    /^([ \t]*(?:[-*+]\s+|\d+\.\s+)?)!?(https?:\/\/\S+)[ \t]*$/gm,
+    /^([ \t]*(?:[-*+]\s+|\d+\.\s+)?)!(https?:\/\/\S+)[ \t]*$/gm,
     (cocok, awalan: string, tautan: string) => {
-      if (!isGeminiShareUrl(tautan)) return cocok;
-      return `${awalan}<img src="${escapeHtml(tautan.trim())}" alt="Gambar Gemini">`;
+      if (idDariUrlYoutube(tautan)) return cocok;
+      const alt = isGeminiShareUrl(tautan) ? "Gambar Gemini" : "Gambar";
+      return `${awalan}<img src="${escapeHtml(tautan.trim())}" alt="${alt}">`;
     }
   );
 }
