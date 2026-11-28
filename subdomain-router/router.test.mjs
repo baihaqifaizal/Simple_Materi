@@ -196,14 +196,17 @@ describe("subdomain-router markdown & sync", () => {
     expect(kv._store.has("synced:boy")).toBe(true);
   });
 
-  it("POST /sync fetches Drive files, saves to KV, purges Edge Cache, and serves cached HTML", async () => {
+  it("POST /sync menyimpan site ke KV; cache ber-stempel syncedAt lama diabaikan tanpa cache.delete", async () => {
     const kv = createMemoryKV({
       "config:boy": JSON.stringify({ driveFolderId: "folder-123" }),
     });
     const cache = createMemoryCache();
 
-    // Seed stale cache entry
-    await cache.put(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`, new Response("stale"));
+    // Seed entri cache lama BER-stempel syncedAt lama (harus diabaikan saat GET)
+    await cache.put(
+      `https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`,
+      new Response("stale", { headers: { "X-Site-Synced-At": "lama" } })
+    );
 
     const fetchMock = vi.fn(async (url) => {
       const u = String(url);
@@ -249,19 +252,28 @@ describe("subdomain-router markdown & sync", () => {
     const syncJson = await syncRes.json();
     expect(syncJson.ok).toBe(true);
     expect(syncJson.fileCount).toBe(1);
-    expect(cache._map.has(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`)).toBe(false);
 
-    // First visit: MISS from Edge Cache, rendered from KV and cached
+    // Sync tidak menghapus cache (hemat subrequest); entri lama masih ada tapi tak dilayani
+    expect(cache._map.has(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`)).toBe(true);
+
+    // First visit: stempel beda → MISS, render dari KV, put ulang ber-stempel baru
     const page1 = await worker.fetch(new Request("https://boy.manurhidma.my.id/materi/seni-opera/"), env);
     expect(page1.status).toBe(200);
     expect(page1.headers.get("X-Cache")).toBe("MISS");
+    expect(page1.headers.get("X-Site-Synced-At")).toBe(syncJson.syncedAt);
     const html = await page1.text();
     expect(html).toContain('id="13-opera"');
 
-    // Second visit: HIT from Edge Cache
+    // Second visit: stempel cocok → HIT
     const page2 = await worker.fetch(new Request("https://boy.manurhidma.my.id/materi/seni-opera/"), env);
     expect(page2.status).toBe(200);
     expect(page2.headers.get("X-Cache")).toBe("HIT");
+
+    // Entri cache TANPA stempel (sisa versi lama) juga dianggap basi
+    await cache.put(`https://boy.manurhidma.my.id/?__cv=${CACHE_VERSION}`, new Response("tanpa-stempel"));
+    const home = await worker.fetch(new Request("https://boy.manurhidma.my.id/"), env);
+    expect(home.headers.get("X-Cache")).toBe("MISS");
+    expect(await home.text()).not.toBe("tanpa-stempel");
   });
 
   it("passes through non-materi hosts (www/app/api/materi) to origin instead of 404", async () => {
@@ -410,7 +422,11 @@ describe("subdomain-router incremental sync", () => {
 
     mdTime = "2026-11-28T09:00:00Z";
     mdBody = "## **13. Opera**\nIsi baru hasil edit guru.";
-    await cache.put(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`, new Response("stale"));
+    // cache lama ber-stempel syncedAt lama → harus diabaikan setelah sync
+    await cache.put(
+      `https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`,
+      new Response("stale", { headers: { "X-Site-Synced-At": "sync-pertama" } })
+    );
 
     const second = await sync(env);
     expect(second.changed).toBe(true);
@@ -418,7 +434,12 @@ describe("subdomain-router incremental sync", () => {
     expect(downloads.ids.slice(downloadsAfterFirst)).toEqual(["f-md1"]);
     const site = await kv.get("site:boy", "json");
     expect(site.materiBySlug["seni-opera"].html).toContain("Isi baru hasil edit guru.");
-    expect(cache._map.has(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`)).toBe(false);
+
+    const page = await worker.fetch(new Request("https://boy.manurhidma.my.id/materi/seni-opera/"), env);
+    expect(page.headers.get("X-Cache")).toBe("MISS");
+    const body = await page.text();
+    expect(body).toContain("Isi baru hasil edit guru.");
+    expect(body).not.toContain("stale");
   });
 
   it("settings.json berubah hanya mengunduh settings, bukan semua .md", async () => {

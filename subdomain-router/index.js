@@ -89,33 +89,6 @@ function pageCacheKey(origin, path) {
   return new Request(`${origin}${path}?__cv=${CACHE_VERSION}`);
 }
 
-export async function purgeGuruCache(cache, origin, sites) {
-  if (!cache || typeof cache.delete !== "function") return 0;
-
-  const list = Array.isArray(sites) ? sites : [sites];
-  const paths = new Set(["/"]);
-  for (const site of list) {
-    if (!site) continue;
-    for (const p of site.pelajaran || []) {
-      paths.add(`/pelajaran/${p.slug}`);
-      paths.add(`/pelajaran/${p.slug}/`);
-    }
-    for (const slug of Object.keys(site.materiBySlug || {})) {
-      paths.add(`/materi/${slug}`);
-      paths.add(`/materi/${slug}/`);
-    }
-  }
-
-  let count = 0;
-  await Promise.all(
-    Array.from(paths).map(async (p) => {
-      await cache.delete(pageCacheKey(origin, p));
-      count++;
-    })
-  );
-  return count;
-}
-
 function htmlResponse(html, status = 200, extraHeaders = {}) {
   return new Response(html, {
     status,
@@ -220,11 +193,8 @@ async function handleSync(request, url, subdomain, env) {
     );
   }
 
-  // Purge menyertakan snapshot lama agar path file yang dihapus juga bersih
-  const cache = getEdgeCache(env);
-  const purgedCount = result.changed
-    ? await purgeGuruCache(cache, url.origin, [prevSite, result.site].filter(Boolean))
-    : 0;
+  // Edge Cache tidak dihapus per-URL (memboros subrequest): keabadian ditangani
+  // stempel X-Site-Synced-At yang divalidasi worker saat cache hit.
 
   const summary = {
     ok: true,
@@ -234,7 +204,6 @@ async function handleSync(request, url, subdomain, env) {
     gambarCount: result.gambarCount ?? 0,
     changedCount: result.downloaded,
     changed: result.changed,
-    purgedCount,
   };
 
   if (wantsJson) {
@@ -290,23 +259,22 @@ export default {
       }
     }
 
-    // 2. Cek Edge Cache + KV untuk halaman materi/pelajaran/beranda
+    // 2. Halaman materi/pelajaran/beranda: KV dulu, lalu Edge Cache tervalidasi stempel
     if (request.method === "GET" || request.method === "HEAD") {
       const cache = getEdgeCache(env);
       const cacheKey = pageCacheKey(url.origin, url.pathname);
 
-      if (cache) {
-        const cached = await cache.match(cacheKey);
-        if (cached) {
-          const hitHeaders = new Headers(cached.headers);
-          hitHeaders.set("X-Cache", "HIT");
-          return new Response(cached.body, { status: cached.status, headers: hitHeaders });
-        }
-      }
-
       // 2b. Proxy gambar dari folder Drive (manifest gambar tersimpan di synced:<sub>)
       if (url.pathname.startsWith("/gambar/")) {
         const nama = decodeURIComponent(url.pathname.slice("/gambar/".length));
+        if (cache) {
+          const cachedImg = await cache.match(cacheKey);
+          if (cachedImg) {
+            const hitImgHeaders = new Headers(cachedImg.headers);
+            hitImgHeaders.set("X-Cache", "HIT");
+            return new Response(cachedImg.body, { status: cachedImg.status, headers: hitImgHeaders });
+          }
+        }
         const manifest = env.MATERI_KV ? await env.MATERI_KV.get(`synced:${subdomain}`, "json") : null;
         const info = manifest?.gambar?.[nama];
 
@@ -348,6 +316,16 @@ export default {
       if (env.MATERI_KV) {
         const site = await env.MATERI_KV.get(`site:${subdomain}`, "json");
         if (site) {
+          // Cache hit hanya bila stempel syncedAt cocok — setelah guru sync,
+          // pengunjung langsung melihat isi baru tanpa purge manual.
+          if (cache) {
+            const cached = await cache.match(cacheKey);
+            if (cached && cached.headers.get("X-Site-Synced-At") === site.syncedAt) {
+              const hitHeaders = new Headers(cached.headers);
+              hitHeaders.set("X-Cache", "HIT");
+              return new Response(cached.body, { status: cached.status, headers: hitHeaders });
+            }
+          }
           let rendered = null;
           const cleanPath = url.pathname.replace(/\/+$/, "") || "/";
 
@@ -368,6 +346,7 @@ export default {
               "Cache-Control": "public, max-age=31536000, s-maxage=31536000",
               "X-Cache": "MISS",
               "X-Served-By": "subdomain-materi-router-kv",
+              "X-Site-Synced-At": String(site.syncedAt || ""),
             });
             if (cache) {
               const putPromise = cache.put(cacheKey, res.clone());
