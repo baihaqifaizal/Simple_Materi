@@ -48,8 +48,74 @@ export function extractTitle(content, fallbackSlug) {
   return fallbackSlug;
 }
 
+/** Heading H1 pertama = judul halaman; jangan dobel di isi (paritas lib/content.ts). */
+function pangkasHeadingPertama(isi) {
+  const baris = String(isi || "").split("\n");
+  const idx = baris.findIndex((b) => b.trim() !== "");
+  if (idx >= 0 && /^#\s+/.test(baris[idx].trim())) {
+    baris.splice(idx, 1);
+    return baris.join("\n");
+  }
+  return isi;
+}
+
+/** Baris berindentasi di bawah list item (gaya Obsidian) jadi span materi-tab-indent. */
+function preprocessObsidianTabs(isi) {
+  const lines = String(isi || "").split("\n");
+  const result = [];
+  let inList = false;
+
+  for (const line of lines) {
+    if (/^(\s*)[-*+]\s+/.test(line) || /^(\s*)\d+\.\s+/.test(line)) {
+      inList = true;
+      result.push(line);
+    } else if (inList && /^(\t+|(?:  )+)([^\s].*)$/.test(line)) {
+      const match = line.match(/^(\t+|(?:  )+)(.*)$/);
+      if (!match) {
+        result.push(line);
+        continue;
+      }
+      const indentStr = match[1];
+      const content = match[2];
+      const lvl = indentStr.startsWith("\t")
+        ? indentStr.length
+        : Math.max(1, Math.round(indentStr.length / 2));
+
+      // Konten itu sendiri list marker: biarkan compiler memproses sebagai sublist
+      if (/^[-*+]\s+/.test(content) || /^\d+\.\s+/.test(content)) {
+        result.push(line);
+      } else {
+        result.push(
+          `<span class="materi-tab-indent lvl-${Math.min(lvl, 4)}">${content}</span>`
+        );
+      }
+    } else {
+      if (line.trim() !== "" && !/^\s+/.test(line)) {
+        inList = false;
+      }
+      result.push(line);
+    }
+  }
+
+  return result.join("\n");
+}
+
+// Tag-shaped HTML lolos mentah (paritas marked); teks di sekitarnya tetap di-escape.
+const TAG_TOKEN_SPLIT = /(<\/?[A-Za-z][^<>]*>)/g;
+
+// Tag level blok: baris yang diawalinya lolos tanpa dibungkus <p> (paritas marked)
+const BLOCK_TAG_RE =
+  /^<\/?(?:div|p|table|thead|tbody|tr|ul|ol|li|blockquote|pre|h[1-6]|hr|details|summary|figure|figcaption|iframe|video|audio|center)\b/i;
+
+function escapeHtmlRawHtml(text) {
+  return String(text || "")
+    .split(TAG_TOKEN_SPLIT)
+    .map((bagian, i) => (i % 2 === 1 ? bagian : escapeHtml(bagian)))
+    .join("");
+}
+
 function renderInline(text) {
-  let out = escapeHtml(text);
+  let out = escapeHtmlRawHtml(text);
   // Inline code
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
   // Images ![alt](url)
@@ -63,10 +129,16 @@ function renderInline(text) {
     const targetAttr = isInternal ? "" : ' target="_blank" rel="noopener noreferrer"';
     return `<a href="${href}"${targetAttr}>${label}</a>`;
   });
-  // Bold & italic
+  // Bold, italic & strikethrough
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  out = out.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+  // Autolink URL telanjang (GFM) — paling akhir; URL setelah `"` (href existing) tidak kena
+  out = out.replace(
+    /(^|[>\s(])(https?:\/\/[^\s<>"]+)/g,
+    (_m, awal, url) => `${awal}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+  );
   return out;
 }
 
@@ -155,9 +227,8 @@ function encodeAlamat(alamat) {
     .join("/");
 }
 
-// Konten <li>: embed mentah hasil preprocess lolos tanpa di-escape
+// Konten <li>: renderInline kini meloloskan tag HTML mentah apa adanya
 function barisList(konten) {
-  if (/^<(?:div data-youtube=|figure class="materi-gambar"|img )/.test(konten)) return konten;
   return renderInline(konten);
 }
 
@@ -180,13 +251,18 @@ export function preprocessGambar(isi) {
 }
 
 export function markdownToHtml(rawContent) {
-  const lines = preprocessGambar(preprocessYoutube(rawContent)).split(/\r?\n/);
+  const lines = preprocessGambar(
+    preprocessYoutube(
+      preprocessObsidianTabs(pangkasHeadingPertama(String(rawContent || "")))
+    )
+  ).split(/\r?\n/);
   const out = [];
   let inDetails = false;
   let inCode = false;
   let codeLines = [];
   let listType = null;
   let tableLines = [];
+  let bqLines = [];
 
   const flushList = () => {
     if (listType) {
@@ -202,6 +278,26 @@ export function markdownToHtml(rawContent) {
     }
   };
 
+  // Baris `>` bertetangga = satu blockquote; baris `>` kosong memecah paragraf (paritas marked)
+  const flushBq = () => {
+    if (!bqLines.length) return;
+    const paras = [];
+    let cur = [];
+    for (const item of bqLines) {
+      if (item === null) {
+        if (cur.length) {
+          paras.push(cur);
+          cur = [];
+        }
+      } else {
+        cur.push(item);
+      }
+    }
+    if (cur.length) paras.push(cur);
+    out.push(`<blockquote>${paras.map((p) => `<p>${p.join("\n")}</p>`).join("")}</blockquote>`);
+    bqLines = [];
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
 
@@ -209,6 +305,7 @@ export function markdownToHtml(rawContent) {
     if (/^```/.test(line.trim())) {
       flushList();
       flushTable();
+      flushBq();
       if (!inCode) {
         inCode = true;
         codeLines = [];
@@ -222,6 +319,16 @@ export function markdownToHtml(rawContent) {
       codeLines.push(line);
       continue;
     }
+
+    // Blockquote
+    const bqMatch = line.match(/^>\s?(.*)$/);
+    if (bqMatch) {
+      flushTable();
+      flushList();
+      bqLines.push(bqMatch[1].trim() ? renderInline(bqMatch[1]) : null);
+      continue;
+    }
+    flushBq();
 
     // Table row
     if (/^\s*\|/.test(line)) {
@@ -267,14 +374,6 @@ export function markdownToHtml(rawContent) {
       continue;
     }
 
-    // Blockquote
-    const bqMatch = line.match(/^>\s?(.*)$/);
-    if (bqMatch) {
-      flushList();
-      out.push(`<blockquote><p>${renderInline(bqMatch[1])}</p></blockquote>`);
-      continue;
-    }
-
     // Unordered list
     const ulMatch = line.match(/^\s*[-*+]\s+(.+)$/);
     if (ulMatch) {
@@ -316,11 +415,24 @@ export function markdownToHtml(rawContent) {
       continue;
     }
 
+    // HTML mentah (paritas marked): tag blok lolos langsung, tag inline dibungkus <p>
+    if (/^<[A-Za-z]/.test(trimmed)) {
+      if (listType) {
+        out.push(`<li>${trimmed}</li>`);
+      } else if (BLOCK_TAG_RE.test(trimmed)) {
+        out.push(trimmed);
+      } else {
+        out.push(`<p>${renderInline(trimmed)}</p>`);
+      }
+      continue;
+    }
+
     out.push(`<p>${renderInline(line.trim())}</p>`);
   }
 
   flushList();
   flushTable();
+  flushBq();
   if (inDetails) {
     out.push("</div></details>");
   }

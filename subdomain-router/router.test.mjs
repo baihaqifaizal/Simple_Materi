@@ -94,9 +94,10 @@ describe("subdomain-router markdown & sync", () => {
     vi.restoreAllMocks();
   });
 
-  it("markdownToHtml generates H1 details id and H2/H3 heading ids", () => {
-    const html = markdownToHtml("# 1. Ritme\nIsi ritme\n\n## **13. Opera**\nIsi opera");
-    expect(html).toContain('<details class="materi-toggle" id="1-ritme">');
+  it("markdownToHtml: H1 pertama = judul halaman (dibuang), H1 berikutnya jadi toggle, H2 dapat id", () => {
+    const html = markdownToHtml("# 1. Ritme\nIsi ritme\n\n## **13. Opera**\nIsi opera\n\n# Bagian Dua\nIsi dua");
+    expect(html).not.toContain('id="1-ritme"');
+    expect(html).toContain('<details class="materi-toggle" id="bagian-dua">');
     expect(html).toContain('<h2 id="13-opera"><strong>13. Opera</strong></h2>');
     expect(slugify("13. Opera")).toBe("13-opera");
   });
@@ -491,13 +492,13 @@ describe("subdomain-router incremental sync", () => {
         }
         return [ROOT_FILES[1]];
       },
-      file: (id) => (id === "f-set" ? JSON.stringify({ namaGuru: "Boy", pelajaran: [] }) : "# Opera di subfolder materi"),
+      file: (id) => (id === "f-set" ? JSON.stringify({ namaGuru: "Boy", pelajaran: [] }) : "# Opera di subfolder materi\nIsi dari subfolder materi"),
     });
 
     const result = await sync(env);
     expect(result.fileCount).toBe(1);
     const site = await kv.get("site:boy", "json");
-    expect(site.materiBySlug["seni-opera"].html).toContain("subfolder materi");
+    expect(site.materiBySlug["seni-opera"].html).toContain("Isi dari subfolder materi");
   });
 });
 
@@ -538,9 +539,47 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect(html).not.toContain("<p>https://youtu.be");
   });
 
-  it("markdownToHtml: URL non-YouTube tetap paragraf biasa", () => {
+  it("markdownToHtml: URL telanjang di paragraf jadi autolink (paritas marked GFM)", () => {
     const html = markdownToHtml("https://contoh.id/halaman");
-    expect(html).toContain("<p>https://contoh.id/halaman</p>");
+    expect(html).toBe('<p><a href="https://contoh.id/halaman" target="_blank" rel="noopener noreferrer">https://contoh.id/halaman</a></p>');
+  });
+
+  it("markdownToHtml: H1 pertama dibuang (judul halaman, bukan toggle dobel)", () => {
+    const html = markdownToHtml("# Sejarah Teknologi\n\n## **13. Opera**\nIsi");
+    expect(html).not.toContain("sejarah-teknologi");
+    expect(html).toContain('<h2 id="13-opera">');
+  });
+
+  it("markdownToHtml: tab-indent Obsidian jadi span materi-tab-indent", () => {
+    const html = markdownToHtml("- poin satu\n\tisi menjorok\n- poin dua");
+    expect(html).toContain('<span class="materi-tab-indent lvl-1">isi menjorok</span>');
+  });
+
+  it("markdownToHtml: blockquote bertetangga jadi satu blockquote; baris > kosong memecah paragraf", () => {
+    const satu = markdownToHtml("> baris satu\n> baris dua");
+    expect(satu.match(/<blockquote>/g).length).toBe(1);
+    expect(satu).toContain("<p>baris satu\nbaris dua</p>");
+    const dua = markdownToHtml("> paragraf satu\n>\n> paragraf dua");
+    expect(dua).toContain("<p>paragraf satu</p>");
+    expect(dua).toContain("<p>paragraf dua</p>");
+  });
+
+  it("markdownToHtml: strikethrough dan autolink URL telanjang (GFM)", () => {
+    const html = markdownToHtml("Hapus ~~ini~~ ya. Buka https://contoh.id/xa sekarang.");
+    expect(html).toContain("<del>ini</del>");
+    expect(html).toContain('<a href="https://contoh.id/xa" target="_blank" rel="noopener noreferrer">https://contoh.id/xa</a>');
+    // URL di dalam sintaks link tidak dobel
+    const linked = markdownToHtml("[teks](https://contoh.id/x)");
+    expect((linked.match(/<a /g) || []).length).toBe(1);
+  });
+
+  it("markdownToHtml: HTML mentah lolos seperti marked (inline dibungkus p, blok langsung)", () => {
+    const inline = markdownToHtml("teks <b>tebal</b> lain");
+    expect(inline).toBe("<p>teks <b>tebal</b> lain</p>");
+    const span = markdownToHtml('<span class="materi-tab-indent lvl-1">isi</span>');
+    expect(span).toBe('<p><span class="materi-tab-indent lvl-1">isi</span></p>');
+    const blok = markdownToHtml('<div class="catatan">halo</div>');
+    expect(blok).toBe('<div class="catatan">halo</div>');
   });
 
   it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {
