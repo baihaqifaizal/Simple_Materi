@@ -603,6 +603,18 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect(html).toContain("<li>b</li>");
   });
 
+  it("markdownToHtml: !nama.ext lokal jadi /gambar/..., fallback ekstensi, tidak ketemu = teks", () => {
+    const gambar = ["abacus.jpg", "chords.webp", "doremi.PNG"];
+    const html = markdownToHtml("!abacus.jpg\n\n!chords.webp\n\n!doremi.png\n\n!tidak-ada.png\n\n- !abacus.jpg", { gambar });
+    expect(html).toContain('<img src="/gambar/abacus.jpg" alt="abacus"');
+    expect(html).toContain('<img src="/gambar/chords.webp" alt="chords"');
+    expect(html).toContain('<img src="/gambar/doremi.PNG" alt="doremi"');
+    expect(html).toContain("<p>!tidak-ada.png</p>");
+    expect(html).toContain("<li><img src=\"/gambar/abacus.jpg\"");
+    const urlLuar = markdownToHtml("!https://cdn.contoh.com/a.png", { gambar });
+    expect(urlLuar).toContain('src="https://cdn.contoh.com/a.png"');
+  });
+
   it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {
     const html = renderHomePage(SITE);
     expect(html).toContain('data-tema="biru"');

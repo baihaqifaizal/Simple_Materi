@@ -234,6 +234,66 @@ function barisList(konten) {
 
 // Baris tunggal !<url> [caption] -> <figure>/<img> (kecuali URL YouTube).
 // Marker list (- / 1.) di depan diizinkan seperti perilaku sistem lama.
+/** Cari di daftar gambar guru: persis → jpg/jpeg setara → ekstensi apa pun (paritas lib/content.ts). */
+const EXT_GAMBAR = /^\.(?:jpe?g|png|gif|webp|svg|avif)$/i;
+const POLA_GAMBAR_RINGKAS =
+  /^([ \t]*(?:[-*+]\s+|\d+\.\s+)?)!([^\n]+?)\.(jpe?g|png|gif|webp|svg|avif)[ \t]*$/gim;
+const peringatanGambar = new Set();
+
+function cariGambar(nama, daftar) {
+  const kandidat = String(nama || "").replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
+
+  const persis = daftar.find((f) => f.toLowerCase() === kandidat);
+  if (persis) return persis;
+
+  const titik = kandidat.lastIndexOf(".");
+  const ekstensi = titik >= 0 ? kandidat.slice(titik) : "";
+  if (!EXT_GAMBAR.test(ekstensi)) return null;
+  const dasar = kandidat.slice(0, -ekstensi.length);
+
+  const pasangan = ekstensi === ".jpg" ? ".jpeg" : ekstensi === ".jpeg" ? ".jpg" : null;
+  if (pasangan) {
+    const ketemu = daftar.find((f) => f.toLowerCase() === dasar + pasangan);
+    if (ketemu) return ketemu;
+  }
+
+  return (
+    daftar.find((f) => {
+      const kecil = f.toLowerCase();
+      const titikF = kecil.lastIndexOf(".");
+      if (titikF < 0) return false;
+      const ek = kecil.slice(titikF);
+      return EXT_GAMBAR.test(ek) && kecil.slice(0, -ek.length) === dasar;
+    }) ?? null
+  );
+}
+
+/** !nama.ext (satu baris) → <img> dari folder gambar Drive (paritas lib/content.ts). */
+function preprocessGambarRingkas(isi, gambar) {
+  const daftar = gambar || [];
+  return String(isi || "").replace(
+    POLA_GAMBAR_RINGKAS,
+    (cocok, awalan, nama, ekstensi) => {
+      if (/^https?:\/\//i.test(nama.trim())) return cocok;
+      const lengkap = `${nama}.${ekstensi}`;
+      const ketemu = cariGambar(lengkap, daftar);
+      if (!ketemu) {
+        const kunci = lengkap.toLowerCase();
+        if (!peringatanGambar.has(kunci)) {
+          peringatanGambar.add(kunci);
+          console.warn(`[gambar] tidak ditemukan di folder Drive: ${lengkap}`);
+        }
+        return cocok;
+      }
+
+      const namaFile = ketemu.split("/").pop() || ketemu;
+      const titik = namaFile.lastIndexOf(".");
+      const alt = escapeHtml(titik >= 0 ? namaFile.slice(0, titik) : namaFile);
+      return `${awalan}<img src="/gambar/${encodeAlamat(ketemu)}" alt="${alt}" loading="lazy" />`;
+    }
+  );
+}
+
 export function preprocessGambar(isi) {
   return String(isi || "").replace(
     /^([ \t]*(?:[-*+]\s+|\d+\.\s+)?)!(https?:\/\/\S+)([ \t]+[^\n]+)?[ \t]*$/gm,
@@ -250,10 +310,13 @@ export function preprocessGambar(isi) {
   );
 }
 
-export function markdownToHtml(rawContent) {
+export function markdownToHtml(rawContent, { gambar = [] } = {}) {
   const lines = preprocessGambar(
-    preprocessYoutube(
-      preprocessObsidianTabs(pangkasHeadingPertama(String(rawContent || "")))
+    preprocessGambarRingkas(
+      preprocessYoutube(
+        preprocessObsidianTabs(pangkasHeadingPertama(String(rawContent || "")))
+      ),
+      gambar
     )
   ).split(/\r?\n/);
   const out = [];

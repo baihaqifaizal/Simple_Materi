@@ -176,7 +176,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
           pelajaranJudul: p.judul,
           pelajaranSlug: pelSlug,
           modifiedTime: fresh.modifiedTime,
-          html: markdownToHtml(content),
+          html: markdownToHtml(content, { gambar: Object.keys(manifestGambar) }),
         };
       }
 
@@ -208,7 +208,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
       pelajaranJudul: "",
       pelajaranSlug: "",
       modifiedTime: d.modifiedTime,
-      html: markdownToHtml(content),
+      html: markdownToHtml(content, { gambar: Object.keys(manifestGambar) }),
     };
   }
 
