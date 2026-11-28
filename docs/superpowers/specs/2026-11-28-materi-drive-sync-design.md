@@ -1,0 +1,87 @@
+# Desain: Materi via Google Drive + Dashboard Guru
+
+Tanggal: 2026-11-28
+
+> Cakupan final (permintaan pemilik): **hanya dashboard guru `/guru`** — tab Materi
+> di simulasi-platform. Bagian proxy gambar, perubahan `drive.js`, dan file prompt
+> ditunda ke fase berikutnya (lihat "Ditunda ke fase berikutnya").
+
+## Intent & Kenapa
+
+Guru menulis/mengedit materi **lewat AI chat** (ChatGPT/Gemini) lalu menyimpannya
+di **folder Google Drive masing-masing** (satu guru = satu email = satu folder).
+Website tetap melayani halaman **statis ter-cache di edge Cloudflare**; update
+masuk lewat **sync on-demand** (tombol di dashboard guru), bukan rebuild repo.
+Tanpa OAuth, tanpa RTE — guru tidak pernah menyentuh repo atau Cloudflare.
+
+Struktur folder Drive per guru meniru `guru/<nama>` di repo (minus `.obsidian`):
+
+```
+Materi_Web/            ← dibagikan "Anyone with the link can view"
+├── settings.json      ← AI boleh ikut mengedit (daftar pelajaran/materi)
+├── materi/            ← file .md
+└── gambar/            ← gambar yang dipakai .md
+```
+
+## Goals
+
+1. Gambar ikut hidup dari Drive: `!foto.png` di .md tersinkron tampil tanpa deploy.
+2. Tab **Materi** di dashboard guru (`manurhidma.my.id/guru`, worker simulasi-platform)
+   menggantikan placeholder: guru bisa sync, lihat status & daftar materi, buka
+   halaman publiknya, dan lihat panduan + prompt siap-tempel untuk AI chat.
+3. Guru tidak perlu tahu token sync — dashboard memakainya server-side.
+4. Simulasi di dashboard tidak berubah.
+
+## Non-Goals / Anti-Goals
+
+- Tidak ada RTE/editor browser, tidak ada OAuth Google, tidak ada login Google.
+- Tidak mengubah schema D1, panel admin lokal, atau alur build/deploy Pages lama.
+- Repo `guru/<nama>` tetap ada sebagai fallback statis, tapi bukan jalur utama lagi.
+
+## Pendekatan (dipilih: A)
+
+**A. Proxy gambar di Worker** — sync mencatat peta `nama → fileID Drive` ke KV;
+route `/gambar/<nama>` di subdomain router mengambil file dari Drive (API key,
+server-side) dan meng-cache-nya di edge. Dipilih karena: URL bersih, gambar baru
+langsung hidup setelah sync, satu pola purge, tanpa kuota KV besar.
+
+Ditolak: **B** simpan byte gambar ke KV (limit 25 MB/value, boros tulis);
+**C** link `drive.google.com/uc?id=` langsung di HTML (redirect, caching buruk,
+pecah saat file diganti).
+
+## Bagian
+
+### Dikerjakan sekarang: simulasi-platform — Tab Materi
+
+- Bind `MATERI_KV` (namespace yang sama dengan router) untuk **baca** `site:` & `config:`.
+- Secret `MATERI_SYNC_TOKEN` = nilai sama dengan `SYNC_TOKEN` router.
+- Alamat materi guru = **username**-nya → `https://<username>.manurhidma.my.id`.
+  (Regex username `^[a-z0-9_.-]{3,32}$` aman untuk subdomain; kalau suatu saat
+  username ≠ folder guru, baru tambahkan kolom override di admin panel.)
+- Halaman `/guru/materi`:
+  - Form **Link/ID Folder Drive** (prefill dari `config:<subdomain>`) + tombol
+    **Sync Sekarang** → worker memanggil `https://<subdomain>.manurhidma.my.id/sync?token=…&folderId=…`
+    dan menampilkan hasil (jumlah file, waktu, purge count).
+  - **Status & daftar materi** dari `site:<subdomain>`: pelajaran → materi
+    (judul, tanggal, `modifiedTime`), tiap materi bisa diklik ke halaman publik.
+  - **Panduan singkat** alur kerja AI chat: siapkan folder publik → tulis/edit
+    via ChatGPT/Gemini → tempel/simpan di Drive → klik Sync. Cukup teks singkat
+    di halaman, tanpa file prompt terpisah.
+- Semua aksi butuh session guru (sudah ada); token tidak pernah dikirim ke browser.
+
+### Ditunda ke fase berikutnya
+
+- Proxy gambar `/gambar/<nama>` di subdomain-router (manifest Drive, purge gambar).
+- `drive.js`: dukung nama subfolder `materi/` (selain `md/`) dan manifest gambar.
+- File `prompt-ai-materi.md` + seksi README "Alur Drive".
+
+## Keputusan minor (buat pembangun)
+
+- Nama KV key manifest: `gambar:<subdomain>` (jika fase gambar dieksekusi).
+- Panduan ditampilkan di halaman Materi (collapsible), bukan halaman terpisah.
+
+## Verifikasi
+
+- Simulasi-platform: verifikasi manual via `npm run dev` + worker lokal
+  (login guru → sync → daftar tampil). Tidak ada test suite di proyek ini sebelumnya.
+- Uji ujung-ke-ujung dengan folder Drive sungguhan (settings.json + materi/ + gambar/).
