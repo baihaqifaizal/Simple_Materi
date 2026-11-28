@@ -107,3 +107,21 @@ Materi di depan Simulasi. Diterapkan di dashboard `simulasi-platform`:
 - Verifikasi: test view diperluas jadi 21 kasus (urutan tab, tanpa navigasi dobel,
   empty state tunggal, label baru) — RED→GREEN, `node --test` 21/21; smoke test
   wrangler dev: login → `/guru/materi`, dashboard memuat label baru.
+
+## Revisi 2 (2026-11-28) — tab Pengaturan
+
+Permintaan owner: tambah tab **Pengaturan** berisi profil dan tempat memasukkan
+link Drive. Urutan tab menjadi `Materi | Simulasi | Pengaturan`.
+
+- **`/guru/pengaturan`**: kartu **Profil** (nama, username, alamat materi —
+  baca-saja; identitas situs dari `settings.json` Drive tampil bila sudah sync)
+  dan kartu **Google Drive** (form link/ID folder + tombol **Simpan Link**).
+- **`POST /guru/pengaturan/drive`**: normalisasi link → ID murni
+  (`normalizeDriveFolderId`), simpan ke `config:<username>` dengan merge
+  (`saveDriveConfig` — properti config lain tidak tertimpa).
+- **Tab Materi dirapikan**: form folder dipindah ke Pengaturan; Materi kini hanya
+  tombol **Sync Sekarang** + petunjuk link ke Pengaturan. Sync tetap memakai
+  folder yang tersimpan di config (router juga menyimpan hasil normalisasinya).
+- Verifikasi: `node --test` 30/30 (view + lib, termasuk 3 kasus normalize/save);
+  smoke wrangler dev: simpan link Drive penuh → tersimpan sebagai ID murni,
+  prefill benar, tab Materi tanpa input folder.
