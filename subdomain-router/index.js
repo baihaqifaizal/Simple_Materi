@@ -371,6 +371,12 @@ export default {
             }
             return res;
           }
+
+          // Site tersinkron tapi path tidak dikenal: 404 sederhana milik
+          // router, tanpa fallback Pages.
+          return htmlResponse(render404Page(subdomain), 404, {
+            "X-Served-By": "subdomain-materi-router-404",
+          });
         }
       }
     }

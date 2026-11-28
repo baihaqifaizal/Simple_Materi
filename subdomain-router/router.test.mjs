@@ -275,6 +275,29 @@ describe("subdomain-router markdown & sync", () => {
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("PAGES-SITE");
   });
+
+  it("Site ada + path tak dikenal balas 404 sederhana tanpa fetch Pages", async () => {
+    const kv = createMemoryKV({
+      "site:boy": JSON.stringify({ pelajaran: [], materiBySlug: {} }),
+    });
+    const fetchMock = vi.fn(async () => new Response("PAGES-SITE", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const env = { MATERI_KV: kv };
+    const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/tidak-ada"), env);
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain("Materi belum tersedia di alamat ini.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("Site ada tapi materi nol → homepage tetap 200 (bukan 404)", async () => {
+    const kv = createMemoryKV({
+      "site:boy": JSON.stringify({ settings: { namaGuru: "Boy" }, pelajaran: [], materiBySlug: {} }),
+    });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("PAGES-SITE", { status: 200 })));
+    const env = { MATERI_KV: kv };
+    const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/"), env);
+    expect(res.status).toBe(200);
+  });
 });
 
 describe("subdomain-router incremental sync", () => {
