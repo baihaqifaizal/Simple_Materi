@@ -59,6 +59,12 @@ for (const guru of daftarGuru) {
     console.log(`[OK] _headers (cache permanen) disalin ke dist/${guru}/`);
   }
 
+  // 5. Salin settings.json ke dist/<guru>/settings.json agar Worker bisa membaca driveFolderId
+  const settingsSrc = path.join(GURU_DIR, guru, "settings.json");
+  if (fs.existsSync(settingsSrc)) {
+    fs.copyFileSync(settingsSrc, path.join(targetDir, "settings.json"));
+  }
+
   console.log(`[OK] Hasil build '${guru}' tersimpan di dist/${guru}/`);
 }
 

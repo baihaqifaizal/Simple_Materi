@@ -2,53 +2,53 @@
 
 | No | Kompetensi Dasar | Materi Pokok |
 | :--- | :--- | :--- |
-| 1 | Menjelaskan media utama seni musik | [<span style="color:#0284c7; text-decoration:underline;">7 Elemen Musik</span>](/materi/x_seni_7-elemen-musik) |
-| 2 | Menyebutkan jumlah elemen dasar musik | [<span style="color:#0284c7; text-decoration:underline;">7 Elemen Musik</span>](/materi/x_seni_7-elemen-musik) |
-| 3 | Mengidentifikasi pencipta lagu atau karya musik | [<span style="color:#0284c7; text-decoration:underline;">Form (Bentuk)</span>](/materi/x_seni_7-elemen-musik#form-bentuk) |
-| 4 | Mengidentifikasi contoh elemen musik | [<span style="color:#0284c7; text-decoration:underline;">7 Elemen Musik</span>](/materi/x_seni_7-elemen-musik) |
-| 5 | Menjelaskan bagian intro dalam struktur lagu | [<span style="color:#0284c7; text-decoration:underline;">Form (Bentuk)</span>](/materi/x_seni_7-elemen-musik#form-bentuk) |
-| 6 | Menjelaskan pengertian ritme | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 7 | Menganalogikan ritme dalam kehidupan sehari-hari | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 8 | Menjelaskan pengertian tempo | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 9 | Mengidentifikasi satuan tempo | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 10 | Menjelaskan pengaruh nilai BPM terhadap tempo lagu | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 11 | Mengidentifikasi tanda diam (rest) | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 12 | Menjelaskan makna angka pada birama 4/4 | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 13 | Menentukan durasi whole note | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 14 | Menjelaskan pengertian note duration | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 15 | Mengidentifikasi syncopation dalam musik | [<span style="color:#0284c7; text-decoration:underline;">Ritme (Irama)</span>](/materi/x_seni_7-elemen-musik#ritme-irama) |
-| 16 | Menjelaskan pengertian melodi | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 17 | Mengidentifikasi bagian lagu yang mudah diingat | [<span style="color:#0284c7; text-decoration:underline;">Form (Bentuk)</span>](/materi/x_seni_7-elemen-musik#form-bentuk) |
-| 18 | Menganalogikan melodi dalam musik | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 19 | Menjelaskan puncak melodi | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 20 | Menjelaskan pengertian interval | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 21 | Menjelaskan pengertian pitch range | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 22 | Menjelaskan pengertian scale (tangga nada) | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 23 | Mengidentifikasi root note dalam tangga nada | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 24 | Menentukan urutan solmisasi pada tuts piano | [<span style="color:#0284c7; text-decoration:underline;">Instrumen Piano</span>](/materi/x_seni_teknik-dasar-instrumen#instrumen-piano) |
-| 25 | Menganalisis akibat melodi tanpa variasi nada | [<span style="color:#0284c7; text-decoration:underline;">Melodi</span>](/materi/x_seni_7-elemen-musik#melodi) |
-| 26 | Menjelaskan pengertian harmoni | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 27 | Menganalogikan harmoni dalam kehidupan sehari-hari | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 28 | Menjelaskan pengertian chord | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 29 | Menjelaskan suasana chord Major | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 30 | Menentukan chord untuk suasana sedih | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 31 | Menjelaskan suasana chord Diminished | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 32 | Menjelaskan suasana chord Augmented | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 33 | Menentukan rumus chord Major | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 34 | Menentukan rumus chord Minor | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 35 | Menjelaskan pengertian chord progression | [<span style="color:#0284c7; text-decoration:underline;">Harmoni</span>](/materi/x_seni_7-elemen-musik#harmoni) |
-| 36 | Menjelaskan pengertian timbre | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 37 | Membedakan bunyi alat musik berdasarkan timbre | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 38 | Mengidentifikasi alat musik chordophone | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 39 | Mengidentifikasi contoh alat musik aerophone | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 40 | Mengidentifikasi alat musik idiophone | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 41 | Mengidentifikasi alat musik membranophone | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 42 | Mengidentifikasi alat musik synthesizer/electronic | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 43 | Mengidentifikasi jenis suara vokal tertinggi wanita | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 44 | Mengidentifikasi jenis suara vokal terendah pria | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 45 | Mengidentifikasi alat musik gesek bersuara rendah | [<span style="color:#0284c7; text-decoration:underline;">Timbre</span>](/materi/x_seni_7-elemen-musik#timbre) |
-| 46 | Menjelaskan pengertian dinamika | [<span style="color:#0284c7; text-decoration:underline;">Dinamika</span>](/materi/x_seni_7-elemen-musik#dinamika) |
-| 47 | Menganalogikan dinamika dalam kehidupan sehari-hari | [<span style="color:#0284c7; text-decoration:underline;">Dinamika</span>](/materi/x_seni_7-elemen-musik#dinamika) |
-| 48 | Menjelaskan arti simbol dinamika piano (p) | [<span style="color:#0284c7; text-decoration:underline;">Dinamika</span>](/materi/x_seni_7-elemen-musik#dinamika) |
-| 49 | Menjelaskan arti simbol dinamika forte (f) | [<span style="color:#0284c7; text-decoration:underline;">Dinamika</span>](/materi/x_seni_7-elemen-musik#dinamika) |
-| 50 | Menjelaskan arti simbol dinamika mezzo-forte (mf) | [<span style="color:#0284c7; text-decoration:underline;">Dinamika</span>](/materi/x_seni_7-elemen-musik#dinamika) |
+| 1 | [Menjelaskan media utama seni musik](/materi/x_seni_7-elemen-musik) | 7 Elemen Musik |
+| 2 | [Menyebutkan jumlah elemen dasar musik](/materi/x_seni_7-elemen-musik) | 7 Elemen Musik |
+| 3 | [Mengidentifikasi pencipta lagu atau karya musik](/materi/x_seni_7-elemen-musik#6-bentuk-lagu) | Form (Bentuk) |
+| 4 | [Mengidentifikasi contoh elemen musik](/materi/x_seni_7-elemen-musik) | 7 Elemen Musik |
+| 5 | [Menjelaskan bagian intro dalam struktur lagu](/materi/x_seni_7-elemen-musik#6-bentuk-lagu) | Form (Bentuk) |
+| 6 | [Menjelaskan pengertian ritme](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 7 | [Menganalogikan ritme dalam kehidupan sehari-hari](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 8 | [Menjelaskan pengertian tempo](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 9 | [Mengidentifikasi satuan tempo](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 10 | [Menjelaskan pengaruh nilai BPM terhadap tempo lagu](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 11 | [Mengidentifikasi tanda diam (rest)](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 12 | [Menjelaskan makna angka pada birama 4/4](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 13 | [Menentukan durasi whole note](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 14 | [Menjelaskan pengertian note duration](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 15 | [Mengidentifikasi syncopation dalam musik](/materi/x_seni_7-elemen-musik#1-ritme) | Ritme (Irama) |
+| 16 | [Menjelaskan pengertian melodi](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 17 | [Mengidentifikasi bagian lagu yang mudah diingat](/materi/x_seni_7-elemen-musik#6-bentuk-lagu) | Form (Bentuk) |
+| 18 | [Menganalogikan melodi dalam musik](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 19 | [Menjelaskan puncak melodi](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 20 | [Menjelaskan pengertian interval](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 21 | [Menjelaskan pengertian pitch range](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 22 | [Menjelaskan pengertian scale (tangga nada)](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 23 | [Mengidentifikasi root note dalam tangga nada](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 24 | [Menentukan urutan solmisasi pada tuts piano](/materi/x_seni_teknik-dasar-instrumen#3-piano-kenali-tutsnya) | Instrumen Piano |
+| 25 | [Menganalisis akibat melodi tanpa variasi nada](/materi/x_seni_7-elemen-musik#2-melodi) | Melodi |
+| 26 | [Menjelaskan pengertian harmoni](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 27 | [Menganalogikan harmoni dalam kehidupan sehari-hari](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 28 | [Menjelaskan pengertian chord](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 29 | [Menjelaskan suasana chord Major](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 30 | [Menentukan chord untuk suasana sedih](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 31 | [Menjelaskan suasana chord Diminished](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 32 | [Menjelaskan suasana chord Augmented](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 33 | [Menentukan rumus chord Major](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 34 | [Menentukan rumus chord Minor](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 35 | [Menjelaskan pengertian chord progression](/materi/x_seni_7-elemen-musik#3-harmoni) | Harmoni |
+| 36 | [Menjelaskan pengertian timbre](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 37 | [Membedakan bunyi alat musik berdasarkan timbre](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 38 | [Mengidentifikasi alat musik chordophone](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 39 | [Mengidentifikasi contoh alat musik aerophone](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 40 | [Mengidentifikasi alat musik idiophone](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 41 | [Mengidentifikasi alat musik membranophone](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 42 | [Mengidentifikasi alat musik synthesizer/electronic](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 43 | [Mengidentifikasi jenis suara vokal tertinggi wanita](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 44 | [Mengidentifikasi jenis suara vokal terendah pria](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 45 | [Mengidentifikasi alat musik gesek bersuara rendah](/materi/x_seni_7-elemen-musik#4-timbre) | Timbre |
+| 46 | [Menjelaskan pengertian dinamika](/materi/x_seni_7-elemen-musik#5-dinamika) | Dinamika |
+| 47 | [Menganalogikan dinamika dalam kehidupan sehari-hari](/materi/x_seni_7-elemen-musik#5-dinamika) | Dinamika |
+| 48 | [Menjelaskan arti simbol dinamika piano (p)](/materi/x_seni_7-elemen-musik#5-dinamika) | Dinamika |
+| 49 | [Menjelaskan arti simbol dinamika forte (f)](/materi/x_seni_7-elemen-musik#5-dinamika) | Dinamika |
+| 50 | [Menjelaskan arti simbol dinamika mezzo-forte (mf)](/materi/x_seni_7-elemen-musik#5-dinamika) | Dinamika |

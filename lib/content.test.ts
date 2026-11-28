@@ -124,7 +124,17 @@ describe("listMateri", () => {
   it("mengembalikan materi boy sesuai pelajaran di settings.json", () => {
     const daftar = listMateri("boy");
     expect(daftar.length).toBeGreaterThan(0);
-    expect(daftar[0].slug).toBe("x_seni_7-elemen-musik");
+
+    // Urutan mengikuti settings.json saat itu (guru bebas mengurukkan lewat
+    // dashboard), jadi bandingkan dengan settings yang sama, bukan snapshot.
+    const settings = getSettings("boy");
+    const urutanHarapan: string[] = [];
+    for (const pel of settings.pelajaran ?? []) {
+      if (pel.visible === "hidden") continue;
+      for (const item of pel.materi) urutanHarapan.push(item.file);
+    }
+    expect(daftar.map((m) => m.file)).toEqual(urutanHarapan);
+    expect(daftar[0].file).toBe(urutanHarapan[0]);
   });
 
   it("mengembalikan array kosong bila md/ kosong", () => {

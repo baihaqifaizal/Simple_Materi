@@ -6,6 +6,17 @@ ringkasan: "Sistem Operasi adalah manajer lalu lintas antara aplikasi dan hardwa
 
 Hardware (CPU, RAM, Storage) hanyalah tumpukan komponen elektronik yang tidak punya arti tanpa software. Software adalah instruksi logis yang memberi tahu hardware apa yang harus dilakukan. Di tengah-tengahnya berdiri **Sistem Operasi (OS)**, seperti manajer lalu lintas yang mengatur semua kendaraan di jalan.
 
+Di materi ini kamu akan menjawab empat pertanyaan:
+
+- **Apa yang dikerjakan OS di tiap perangkat?**
+	OS di laptop, HP, dan mikrokontroler ternyata tidak sama — kebutuhannya berbeda.
+- **Bagaimana kode berubah menjadi program?**
+	Melalui penerjemah: compiler, interpreter, atau kombinasi keduanya.
+- **Bahasa apa yang cocok untuk tugas apa?**
+	Pemetaan bahasa pemrograman utama dan ranah penggunaannya.
+- **Apa isi ekosistem tiap perangkat?**
+	Ringkasan OS, RAM, bahasa, dan penerjemah kode per perangkat.
+
 Dalam hirarki komputer, software terbagi menjadi dua lapisan utama:
 
 | Lapisan | Isi | Contoh |
@@ -76,13 +87,15 @@ Beberapa bahasa modern memakai kombinasi keduanya. Kode sumber diubah dulu menja
 
 Tonton penjelasan perbedaan keduanya dengan contoh sederhana:
 
-:::youtube I1f45REi3k4
+:::youtube gCBysZKiU3Y
 
 > **Coba pikirkan:** Compiler seperti menerjemahkan seluruh buku sebelum dibaca, interpreter seperti penerjemah lisan yang menerjemahkan kalimat demi kalimat saat pembicara berbicara. Untuk membuat game yang butuh kecepatan tinggi, mana yang lebih cocok, dan kenapa?
 
 # 3. Bahasa Pemrograman
 
-!https://www.mselaborlaw.com/wp-content/uploads/2024/03/shutterstock_2251413823.jpg
+Setiap bahasa punya "kampung halamannya" sendiri: ada yang ahli mengendalikan hardware, ada yang jago mengolah data, ada yang paling nyaman untuk membangun aplikasi HP.
+
+!source-code.png
 
 Berikut pemetaan bahasa pemrograman utama, ranah penggunaannya, serta jenis perangkat target tempat bahasa tersebut beroperasi:
 

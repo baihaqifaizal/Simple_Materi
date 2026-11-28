@@ -10,6 +10,12 @@ marked.use({
       const titleAttr = title ? ` title="${title}"` : "";
       return `<a href="${href}"${titleAttr} target="_blank" rel="noopener noreferrer">${text}</a>`;
     },
+    heading({ tokens, depth }) {
+      const rendered = this.parser.parseInline(tokens);
+      const plain = rendered.replace(/<[^>]+>/g, "");
+      const id = slugify(plain);
+      return `<h${depth} id="${id}">${rendered}</h${depth}>\n`;
+    },
   },
 });
 

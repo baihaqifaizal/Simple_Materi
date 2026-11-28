@@ -6,6 +6,8 @@ ringkasan: "Tujuh unsur yang membuat musik enak didengar: ritme, melodi, harmoni
 
 Musik bukan sekadar bunyi yang enak didengar. Di balik setiap lagu ada tujuh unsur yang bekerja bersama: **ritme** sebagai denyutnya, **melodi** sebagai suaranya yang diingat, **harmoni** sebagai teman melodinya, **timbre** sebagai warna suaranya, **dinamika** sebagai kuat-lemahnya, **form** sebagai bentuknya, dan **layers** sebagai lapisannya.
 
+Secara umum, seni musik adalah cabang seni yang menggunakan media utama berupa **bunyi atau suara yang teratur**. Bunyi-bunyi itu diolah melalui ritme, melodi, harmoni, timbre, dinamika, bentuk, dan lapisan suara sehingga menjadi karya musik.
+
 !Musik Teori.jpeg
 
 > **Bayangkan ini:** Lagu itu seperti masakan. Ritme adalah api dan waktunya, melodi adalah bahan utamanya, harmoni adalah bumbunya, timbre adalah alat masaknya, dinamika adalah besar-kecil apinya, dan form adalah urutan menyajikannya. Kalau satu unsur hilang, rasanya langsung terasa ada yang kurang.
@@ -29,6 +31,10 @@ Musik bukan sekadar bunyi yang enak didengar. Di balik setiap lagu ada tujuh uns
 
 !note.png
 
+- **Whole note (not penuh):** memiliki durasi **4 ketukan**. Half note = 2 ketukan, quarter note = 1 ketukan, eighth note = 0,5 ketukan.
+- **Pengaruh BPM:** semakin tinggi nilai BPM pada sebuah lagu, semakin **cepat** lagu tersebut dimainkan.
+- **Analogi ritme:** dalam kehidupan sehari-hari, ritme musik sering dianalogikan seperti **detak jantung atau detik jam** karena berulang dan teratur.
+
 Tonton penjelasan unsur-unsur musik ini, dari melodi, ritme, sampai dinamika:
 
 :::youtube esPPLhcE3lI
@@ -38,6 +44,10 @@ Tonton penjelasan unsur-unsur musik ini, dari melodi, ritme, sampai dinamika:
 # 2. Melodi
 
 **Melodi** adalah rangkaian nada, bagian lagu yang paling mudah diingat dan paling sering kita senandungkan.
+
+- **Analogi melodi:** jika ritme adalah detak jantung lagu, melodi adalah **wajah atau suara dari lagu tersebut**.
+- **Puncak melodi:** bagian melodi yang memuncak biasanya menggambarkan **nada tinggi**.
+- **Melodi datar:** jika melodi hanya memiliki nada datar terus-menerus tanpa variasi naik-turun, lagu akan terasa **membosankan**.
 
 - **Pitch Range:** Rentang nada dari nada terendah ke nada tertinggi dalam sebuah melodi.
 
@@ -56,6 +66,7 @@ Tonton penjelasan unsur-unsur musik ini, dari melodi, ritme, sampai dinamika:
 # 3. Harmoni
 
 **Harmoni** adalah 2 atau lebih nada yang dibunyikan secara bersamaan, teman yang menemani melodi supaya tidak terasa sepi.
+**Analogi harmoni:** dalam kehidupan sehari-hari, harmoni dapat dianalogikan seperti **memadukan warna pakaian agar terlihat serasi**.
 
 - **Chord:** Gabungan 3 atau lebih nada yang dibunyikan secara bersamaan, dan merupakan pondasi dalam lagu.
 
@@ -132,6 +143,8 @@ Tonton penjelasan unsur-unsur musik ini, dari melodi, ritme, sampai dinamika:
 
 **Dinamika** adalah kekuatan atau intensitas suara, seberapa lembut atau seberapa keras musik dimainkan.
 
+**Analogi dinamika:** dinamika musik paling tepat dianalogikan dengan **tombol volume (+) dan (-) pada remote TV**, karena mengatur keras atau lembutnya suara.
+
 | Tanda | Nama | Artinya |
 | :---: | :--- | :--- |
 | **PPP** | pianississimo | Sangat sangat lembut |
@@ -150,6 +163,8 @@ Tonton penjelasan unsur-unsur musik ini, dari melodi, ritme, sampai dinamika:
 # 6. Bentuk Lagu
 
 **Form** adalah bentuk atau struktur musik, urutan bagian-bagiannya dari awal sampai akhir.
+
+**Komposer** adalah orang yang bertugas menciptakan sebuah lagu atau karya musik. Komposer menyusun melodi, harmoni, ritme, dan struktur lagu. Istilah lain yang sering dipakai: pencipta lagu.
 
 | Bentuk | Polanya | Contoh |
 | :--- | :--- | :--- |

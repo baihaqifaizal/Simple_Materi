@@ -12,6 +12,10 @@ export default function SiteFooter() {
         </div>
         <p className="text-xs font-bold text-muted-foreground">
           <span className="text-foreground underline underline-offset-2">manurhidma.my.id</span>
+          {" · "}
+          <a href="/sync" className="text-muted-foreground hover:text-foreground underline underline-offset-2">
+            Sync
+          </a>
         </p>
       </div>
     </footer>

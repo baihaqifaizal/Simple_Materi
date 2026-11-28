@@ -6,13 +6,24 @@ ringkasan: "Aplikasi dan web modern berjalan di atas cloud: kenali IaaS, PaaS, d
 
 Perkembangan teknologi dan internet sudah mengubah cara aplikasi dan web dirancang, dibangun, dan dipakai orang di seluruh dunia. Dulu pengembang harus membeli server fisik sendiri; sekarang semuanya bisa disewa lewat internet.
 
+Di materi ini kamu akan menjelajahi empat hal:
+
+- **Cloud computing**
+	IaaS, PaaS, SaaS — tiga cara menyewa "dapur" aplikasi.
+- **Warga digital**
+	Empat pilar literasi digital yang membuatmu aman dan beretika online.
+- **Teknologi penopang**
+	IoT, Big Data, dan AI yang bekerja diam-diam di aplikasi favoritmu.
+- **Desain yang baik**
+	Ciri aplikasi yang nyaman dipakai orang.
+
 > **Bayangkan ini:** Membangun aplikasi hari ini seperti membuka warung makan. Kamu bisa menyewa ruko kosong dan membangun dapurnya sendiri, menyewa dapur yang sudah lengkap dan tinggal membawa resep, atau sekadar datang dan makan di warung yang sudah jadi. Ketiganya sah, tinggal pilih sesuai kebutuhanmu.
 
 # 1. Cloud Computing
 
-Dalam ekosistem aplikasi dan web modern, pengembang tidak lagi harus membeli atau memelihara komputer server fisik sendiri. Semuanya disediakan lewat model layanan **"as a Service" (aaS)**:
+Dalam ekosistem aplikasi dan web modern, pengembang tidak lagi harus membeli atau memelihara komputer server fisik sendiri. Semuanya disediakan lewat model layanan **"as a Service" (aaS)**. Mesin-mesin ini tidak ada di sekolah atau rumah, tetapi di gedung khusus berisi ribuan server yang disebut *data center*:
 
-!https://d2csxpduxe849s.cloudfront.net/media/469BA343-4BDA-4DA8-82EFE0F61A0F858A/F2B14AF3-9ED6-4F06-BE8B3E11F1D29811/webimage-4CD2CC30-5199-4826-9579B856400789C7.jpg
+!data-center.jpg
 
 | Model | Artinya | Analogi Ruko | Contoh Nyata |
 | :--- | :--- | :--- | :--- |
@@ -35,9 +46,9 @@ Pilih modelnya sesuai peranmu:
 - **Kamu developer** yang mau membangun aplikasi tanpa mengurus server: pilih **PaaS**, fokus ke kode saja.
 - **Kamu butuh kontrol penuh** atas sistem operasi, jaringan, dan keamanannya: pilih **IaaS**, atur semuanya sendiri.
 
-Tonton penjelasan perbedaan ketiganya dengan analogi rumah ini:
+Tonton penjelasan perbedaan ketiganya:
 
-:::youtube dtgQ0bs7hPU
+:::youtube Yv8wOlSl-5Q
 
 > **Coba pikirkan:** Kamu membuka Google Drive di browser dan langsung mengetik dokumen tanpa menginstal apa pun. Model layanan apa itu, dan siapa yang mengurus server di belakangnya?
 
@@ -72,15 +83,17 @@ Tiga pilar teknologi modern yang menopang aplikasi web hari ini:
 	Memproses pola data untuk menghadirkan fitur pintar seperti asisten virtual, rekomendasi konten personal, hingga otomasi tugas yang kompleks.
 	Contoh di sekitarmu: chatbot toko yang menjawab pertanyaan pelanggan tengah malam, saat tidak ada manusia yang berjaga.
 
-Ketiganya sering bekerja bersama dalam satu aplikasi. Sensor IoT mengumpulkan data, Big Data mengolahnya dalam jumlah besar, lalu AI membaca polanya dan mengambil keputusan. Contohnya: jam tangan pintar mengukur detak jantungmu (IoT), data jutaan pengguna diolah bersama (Big Data), lalu aplikasinya memperingatkanmu saat detak jantungmu tidak normal (AI).
+Ketiganya sering bekerja bersama dalam satu aplikasi. Sensor IoT mengumpulkan data, Big Data mengolahnya dalam jumlah besar, lalu AI membaca polanya dan mengambil keputusan. Contohnya: jam tangan pintar mengukur detak jantungmu (IoT), data jutaan pengguna diolah bersama (Big Data), lalu aplikasinya memperingatkanmu saat detak jantungmu tidak normal (AI):
+
+!smartwatch.jpg
 
 > **Coba pikirkan:** Aplikasi musik di HP-mu tiba-tiba merekomendasikan lagu yang persis seleramu. Teknologi penopang mana yang bekerja di balik itu, dan data apa yang ia pakai?
 
 # 4. Desain yang Baik
 
-Aplikasi dan web yang bagus bukan cuma soal tampilannya yang cantik. Tiga hal yang paling menentukan apakah sebuah aplikasi nyaman dipakai:
+Aplikasi dan web yang bagus bukan cuma soal tampilannya yang cantik. Tiga hal yang paling menentukan apakah sebuah aplikasi nyaman dipakai. Desain terbaik adalah yang tampilannya menyesuaikan sendiri dengan layar yang memakainya — desktop, tablet, maupun HP:
 
-!https://jornadamarketing.com.br/wp-content/uploads/2024/03/jornada-marketing-mobile-first.2-768x512.jpg
+!responsive-web.png
 
 - **Cepat dimuat**
 	Pengguna menutup halaman yang loading-nya lebih dari tiga detik. Gambar yang diperkecil dan kode yang rapi membuat aplikasi terasa ringan.

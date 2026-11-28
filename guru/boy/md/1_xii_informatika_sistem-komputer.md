@@ -6,6 +6,21 @@ ringkasan: "Komputer bukan cuma mesin: hardware, software, dan brainware bekerja
 
 **Sistem komputer** adalah gabungan elemen fisik, logis, dan manusia yang bekerja sama menerima data, memprosesnya, menyimpan hasilnya, dan menghasilkan informasi. Kata "sistem" berarti: kalau satu komponen tidak ada atau rusak, seluruh perangkat tidak bisa berfungsi sebagaimana mestinya.
 
+Sepanjang materi ini kamu akan menjawab empat pertanyaan besar:
+
+- **Bagaimana komputer bekerja?**
+	Semua perangkat menjalankan siklus yang sama: IPOS (Input - Process - Output - Storage).
+- **Apa saja bagian fisiknya?**
+	Hardware: CPU, memori, perangkat masukan-keluaran, dan bus penghubungnya.
+- **Siapa yang memberi perintah pada bagian fisik?**
+	Software: dari firmware paling dasar sampai aplikasi yang kamu buka setiap hari.
+- **Di mana posisi manusia?**
+	Brainware: orang-orang yang merancang, membangun, mengoperasikan, dan memakai sistem itu.
+
+Sebelum masuk ke bab pertama, tonton dulu gambaran besarnya dalam satu video yang dibuat khusus untuk Informatika SMA:
+
+:::youtube tQcb-o9pW5I
+
 # 1. Cara Kerja Komputer
 
 Semua perangkat komputasi di dunia, dari superkomputer sampai pembuat kopi otomatis, mengikuti siklus dasar yang sama: **IPOS (Input - Process - Output - Storage)**.
@@ -21,13 +36,13 @@ Semua perangkat komputasi di dunia, dari superkomputer sampai pembuat kopi otoma
 
 # 2. Hardware
 
-Hardware adalah seluruh bagian fisik komputer yang bisa disentuh, dilihat, dan diukur. Semua hardware terbagi dalam empat blok dasar.
+Hardware adalah seluruh bagian fisik komputer yang bisa disentuh, dilihat, dan diukur. Semua hardware terbagi dalam empat blok dasar: **CPU** (pengolah), **memori** (penyimpan), **perangkat masukan**, dan **perangkat keluaran** — dihubungkan oleh **bus**.
 
 ## CPU
 
-**CPU (Central Processing Unit)** adalah otak utama pengendali eksekusi instruksi.
+**CPU (Central Processing Unit)** adalah otak utama pengendali eksekusi instruksi. Kalau komputer diibaratkan kota, CPU-nya adalah kantor pusat tempat semua keputusan diambil.
 
-!https://pic.rmb.bdstatic.com/bjh/down/35d468f15b36e3dcd8d6c0875cc278e4.png
+!cpu-die.jpg
 
 - **ALU (Arithmetic Logic Unit)**
 	Melakukan perhitungan matematika (+, -, ×, ÷) dan logika (AND, OR, NOT).
@@ -38,15 +53,15 @@ Hardware adalah seluruh bagian fisik komputer yang bisa disentuh, dilihat, dan d
 
 Pada mikrokontroler, CPU dikemas bersama komponen lain dalam satu chip tunggal yang disebut **SoC (System on Chip)** atau **MCU (Microcontroller Unit)**.
 
-Tonton cara kerja CPU dari dalam, dari Crash Course:
+Tonton cara kerja CPU dari dalam:
 
-:::youtube FZGugFqdr60
+:::youtube sAFcOviV01I
 
 ## Memori
 
 Sistem penyimpanan data terbagi menjadi memori kerja (volatile) dan memori permanen (non-volatile).
 
-!https://img.myloview.com/murals/electronic-collection-computer-random-access-memory-ram-modu-700-70835938.jpg
+!ram-modules.jpg
 
 - **Volatile (hilang saat listrik mati)**
 	- **RAM (Random Access Memory):** tempat menyimpan program dan data yang sedang aktif dijalankan.
@@ -79,6 +94,9 @@ Alat untuk menampilkan atau menyampaikan hasil olahan sistem ke dunia luar.
 
 Hardware tidak bekerja sendiri-sendiri; mereka dihubungkan oleh jalur komunikasi data yang disebut **bus**. *Parallel Bus* mengirim banyak bit sekaligus dan sangat cepat (PCIe, DDR), sedangkan *Serial Bus* mengirim bit demi bit secara berurutan dan lebih efisien (USB, Thunderbolt).
 
+- **Analogi sederhana**
+	Parallel bus itu seperti jalan tol banyak lajur: banyak mobil (bit) bergerak bersamaan. Serial bus seperti jalan satu lajur tapi mobilnya super kencang: bit berjalan bergantian, namun kecepatan tinggi membuat totalnya tetap efisien.
+
 !sistem-bus.png
 
 ## Von Neumann vs Harvard
@@ -100,7 +118,7 @@ Software adalah sekumpulan instruksi, data, atau program terstruktur yang member
 
 ## Hirarki Software
 
-Lapisan software tersusun seperti piramida:
+Lapisan software tersusun seperti piramida: makin ke atas makin dekat dengan manusia, makin ke bawah makin dekat dengan mesin.
 
 | Lapisan | Isi | Contoh |
 | :--- | :--- | :--- |
@@ -183,6 +201,8 @@ Mari kita lihat bagaimana keempat pilar bekerja dalam 3 perangkat yang berbeda u
 
 ## Arduino
 
+!arduino-uno.jpg
+
 1. **Brainware:** teknisi menekan sakelar push button fisik yang terhubung ke pin D2.
 2. **Hardware Input:** perubahan tegangan listrik dari 5V ke 0V (Low) terjadi pada pin GPIO D2.
 3. **Software:** kode C++ membaca kondisi register dan mengubah register output:
@@ -199,6 +219,8 @@ if (digitalRead(2) == LOW) {
 !sistem-baremetal.png
 
 ## ESP32
+
+!esp32-board.jpg
 
 1. **Brainware:** pengguna menekan tombol via aplikasi HP atau sakelar fisik.
 2. **Software (Dual Layer):** RTOS pada ESP32 membagi tugas: Core 0 mengurus komunikasi Wi-Fi/MQTT, Core 1 mengurus pemrosesan logika tombol.

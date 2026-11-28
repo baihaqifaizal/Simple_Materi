@@ -6,6 +6,33 @@
   "pemberitahuan": "Kisi Kisi ASAS Pelajaran saya, klik [DISINI](https://boy.manurhidma.my.id/pelajaran/kisi-kisi-semester-1/)",
   "temaWarna": "biru",
   "pelajaran": [
+        {
+      "judul": "Kisi-Kisi Semester 1",
+      "kelas": "X-XII",
+      "visible": "active",
+      "materi": [
+        {
+          "judulMateri": "Kisi-Kisi Coding dan AI Kelas X",
+          "file": "kisi_kisi_coding_x.md"
+        },
+        {
+          "judulMateri": "Kisi-Kisi Informatika Kelas XII",
+          "file": "kisi_kisi_informatika_xii.md"
+        },
+        {
+          "judulMateri": "Kisi-Kisi Seni Kelas X",
+          "file": "kisi_kisi_seni_x.md"
+        },
+        {
+          "judulMateri": "Kisi-Kisi Seni Kelas XI",
+          "file": "kisi_kisi_seni_xi.md"
+        },
+        {
+          "judulMateri": "Kisi-Kisi Seni Kelas XII",
+          "file": "kisi_kisi_seni_xii.md"
+        }
+      ]
+    },
     {
       "judul": "Seni X Semester 1",
       "kelas": "X",
@@ -76,6 +103,10 @@
         {
           "judulMateri": "Setup Audio",
           "file": "1_xi_seni_setup-audio.md"
+        },
+                {
+          "judulMateri": "Manajemen Audio",
+          "file": "1_xi_seni_manajemen-audio.md"
         }
       ]
     },
@@ -195,33 +226,6 @@
         {
           "judulMateri": "Desain Aplikasi dan Web",
           "file": "1_xii_informatika_desain-aplikasi-web.md"
-        }
-      ]
-    },
-    {
-      "judul": "Kisi-Kisi Semester 1",
-      "kelas": "X",
-      "visible": "active",
-      "materi": [
-        {
-          "judulMateri": "Kisi-Kisi Coding dan AI",
-          "file": "kisi_kisi_coding_x.md"
-        },
-        {
-          "judulMateri": "Kisi Kisi Informatika xii",
-          "file": "kisi_kisi_informatika_xii.md"
-        },
-        {
-          "judulMateri": "Kisi Kisi Seni Kelas X",
-          "file": "kisi_kisi_seni_x.md"
-        },
-        {
-          "judulMateri": "Kisi Kisi Seni Kelas XI",
-          "file": "kisi_kisi_seni_xi.md"
-        },
-        {
-          "judulMateri": "Kisi Kisi Seni Kelas XII",
-          "file": "kisi_kisi_seni_xii.md"
         }
       ]
     }
