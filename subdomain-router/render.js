@@ -8,7 +8,7 @@ import { escapeHtml, postProcessMateriHtml } from "./markdown.js";
 const FONT_CSS =
   "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');";
 
-const SITE_CSS = `
+export const SITE_CSS = `
 ${FONT_CSS}
 :root {
   color-scheme: light;
@@ -167,7 +167,7 @@ main.narrow { max-width: 48rem; }
 .prose h3 { font-size: 1.12rem; font-weight: 700; margin: 1.4em 0 .45em; line-height: 1.35; opacity: .92; }
 .prose h4 { font-size: 1.02rem; font-weight: 700; margin: 1.2em 0 .35em; opacity: .85; }
 .prose p { margin: 1.15em 0; }
-.prose ul, .prose ol { margin: 1em 0; padding-left: 1.25rem; }
+.prose ul, .prose ol { margin: 1.25em 0; padding-left: 1.25rem; }
 .prose li { margin: .35rem 0; line-height: 1.6; }
 .prose li::marker { font-weight: 800; color: var(--foreground); }
 .prose img { border-radius: var(--radius); border: 2px solid var(--border); box-shadow: 4px 4px 0 var(--border); margin-block: 1.5em; max-width: 100%; height: auto; cursor: zoom-in; }
@@ -224,6 +224,36 @@ details.materi-toggle .materi-toggle-content > :first-child { margin-top: 0; }
 .stat-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-bottom: 1.5px solid color-mix(in srgb, var(--border) 25%, transparent); }
 .stat-list li:last-child { border-bottom: none; }
 .stat-list b { font-variant-numeric: tabular-nums; }
+
+/* ─── Paritas tampilan engine lama ─── */
+/* Counter "N Pelajaran": kotak mono ber-border (page.tsx:81-83) */
+.count-box { display: inline-block; border-radius: .25rem; border: 2px solid var(--border); background: var(--card); padding: .25rem .75rem; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: .75rem; font-weight: 800; color: var(--foreground); box-shadow: 3px 3px 0 var(--border); }
+
+/* Rata kanan-kiri teks prose; heading tetap kiri (globals.css:582-597) */
+.prose p, .prose li, .prose blockquote { text-align: justify; text-justify: inter-word; }
+.prose :is(h1, h2, h3, h4, h5, h6) { text-align: left; }
+
+/* Tint badge per kelas (globals.css:240-251) */
+.badge-kelas-x { background-color: #ffeb3b30; }
+.badge-kelas-xi { background-color: #ff525228; }
+.badge-kelas-xii { background-color: #2196f328; }
+.dark .badge-kelas-x { background-color: #ffeb3b22; }
+.dark .badge-kelas-xi { background-color: #ff525222; }
+.dark .badge-kelas-xii { background-color: #2196f322; }
+
+/* Tab indentation di bawah poin list item (globals.css:555-580) */
+.materi-tab-indent { display: block; margin-top: 0.3rem; margin-bottom: 0.2rem; padding-left: 1.25rem; border-left: 2px solid rgba(0, 0, 0, 0.12); line-height: 1.6; }
+.dark .materi-tab-indent { border-left-color: rgba(255, 255, 255, 0.15); }
+.materi-tab-indent.lvl-2 { padding-left: 2.25rem; border-left-width: 3px; }
+.materi-tab-indent.lvl-3 { padding-left: 3.25rem; }
+.materi-tab-indent.lvl-4 { padding-left: 4.25rem; }
+
+/* Empty state home: dua baris teks (globals.css home) */
+.empty p { margin: 0; }
+.empty .empty-hint { display: block; margin-top: .25rem; font-size: .875rem; font-weight: 600; color: var(--muted-foreground); }
+
+/* Padding atas main di layar lebar (home pt-10, halaman lain pt-8) */
+@media (min-width: 640px) { main { padding-top: 2rem; } main.home-pad { padding-top: 2.5rem; } }
 `;
 
 const NOFLASH_SCRIPT = `
@@ -441,7 +471,7 @@ function backButton(href, label) {
     </div>`;
 }
 
-function layoutHtml({ title, description = "", site, bodyHtml, narrow = false }) {
+function layoutHtml({ title, description = "", site, bodyHtml, narrow = false, homePad = false }) {
   const settings = site?.settings || {};
   return `<!DOCTYPE html>
 <html lang="id" data-tema="${temaValid(settings.temaWarna)}">
@@ -468,7 +498,7 @@ ${NOFLASH_SCRIPT}
     </button>
   </div>
 </header>
-<main class="${narrow ? "narrow" : ""}">${bodyHtml}</main>
+<main class="${narrow ? "narrow" : ""}${homePad ? " home-pad" : ""}">${bodyHtml}</main>
 <footer class="site-footer">
   <div class="ft-in">
     <div>
@@ -495,8 +525,10 @@ export function renderHomePage(site) {
   const cards = (pelajaran || [])
     .map((p, i) => {
       const kelasClass = p.kelas && ["X", "XI", "XII"].includes(p.kelas) ? `card-kelas-${p.kelas.toLowerCase()}` : "";
+      const delay = Math.min(i * 0.04, 0.4);
+      const delayStyle = delay > 0 ? ` style="animation-delay:${delay}s"` : "";
       return `
-      <a class="neu-card pel-card ${kelasClass}" href="/pelajaran/${escapeHtml(p.slug)}/">
+      <a class="neu-card pel-card ${kelasClass} anim-fadein"${delayStyle} href="/pelajaran/${escapeHtml(p.slug)}/">
         ${p.kelas ? `<span class="big-num" aria-hidden="true">${escapeHtml(p.kelas)}</span>` : ""}
         <div class="card-top">
           ${p.kelas ? badge(`Kelas ${escapeHtml(p.kelas)}`) : badge(`#${String(i + 1).padStart(2, "0")}`)}
@@ -512,6 +544,7 @@ export function renderHomePage(site) {
     title: settings.judulSitus || settings.namaGuru || "Materi",
     description: settings.deskripsi || "",
     site,
+    homePad: true,
     bodyHtml: `
     <section class="banner anim-fadein">
       <div class="banner-row">
@@ -543,9 +576,13 @@ export function renderHomePage(site) {
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">${icon("book")} Pelajaran</h2>
-        <span class="section-meta">${(pelajaran || []).length} Pelajaran</span>
+        <span class="count-box">${(pelajaran || []).length} Pelajaran</span>
       </div>
-      <div class="grid">${cards}</div>
+      ${
+        (pelajaran || []).length === 0
+          ? `<div class="empty"><p>Belum ada pelajaran</p><span class="empty-hint">Atur daftar pelajaran di settings.json pada folder Drive guru.</span></div>`
+          : `<div class="grid">${cards}</div>`
+      }
     </section>`,
   });
 }
@@ -554,15 +591,18 @@ export function renderPelajaranPage(site, pel) {
   const { settings } = site;
   const cards = (pel.materi || [])
     .map(
-      (m, i) => `
-      <a class="neu-card mat-card" href="/materi/${escapeHtml(m.slug)}/">
+      (m, i) => {
+        const delay = Math.min(i * 0.04, 0.4);
+        const delayStyle = delay > 0 ? ` style="animation-delay:${delay}s"` : "";
+        return `
+      <a class="neu-card mat-card anim-fadein"${delayStyle} href="/materi/${escapeHtml(m.slug)}/">
         <div class="card-top">
           ${badge(`#${String(i + 1).padStart(2, "0")}`)}
           <span class="buka">Buka Materi ${icon("upRight")}</span>
         </div>
         <div class="card-mid"><h2 class="mat-title">${escapeHtml(m.judul)}</h2></div>
-        <div class="card-foot"></div>
-      </a>`
+      </a>`;
+      }
     )
     .join("");
 
@@ -611,7 +651,7 @@ export function renderMateriPage(site, materi) {
       </div>
       <h1 class="page-title">${escapeHtml(materi.judul)}</h1>
     </header>
-    <article class="prose">${postProcessMateriHtml(materi.html)}</article>`,
+    <article class="prose anim-fadein">${postProcessMateriHtml(materi.html)}</article>`,
   });
 }
 

@@ -83,7 +83,7 @@ async function resolveDriveConfig(subdomain, url, env, pagesSettings) {
 
 // Versi kunci cache halaman: naikkan saat renderer berubah agar entri lama
 // otomatis tidak ter-match lagi (tanpa purge manual).
-const CACHE_VERSION = "v3";
+export const CACHE_VERSION = "v4";
 
 function pageCacheKey(origin, path) {
   return new Request(`${origin}${path}?__cv=${CACHE_VERSION}`);

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import worker from "./index.js";
+import worker, { CACHE_VERSION } from "./index.js";
 import { markdownToHtml, postProcessMateriHtml, slugify, fileToSlug, ringkasanDariDokumen } from "./markdown.js";
-import { renderHomePage, renderMateriPage, renderPelajaranPage } from "./render.js";
+import { renderHomePage, renderMateriPage, renderPelajaranPage, SITE_CSS } from "./render.js";
 
 function createMemoryKV(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -203,7 +203,7 @@ describe("subdomain-router markdown & sync", () => {
     const cache = createMemoryCache();
 
     // Seed stale cache entry
-    await cache.put("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3", new Response("stale"));
+    await cache.put(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`, new Response("stale"));
 
     const fetchMock = vi.fn(async (url) => {
       const u = String(url);
@@ -249,7 +249,7 @@ describe("subdomain-router markdown & sync", () => {
     const syncJson = await syncRes.json();
     expect(syncJson.ok).toBe(true);
     expect(syncJson.fileCount).toBe(1);
-    expect(cache._map.has("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3")).toBe(false);
+    expect(cache._map.has(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`)).toBe(false);
 
     // First visit: MISS from Edge Cache, rendered from KV and cached
     const page1 = await worker.fetch(new Request("https://boy.manurhidma.my.id/materi/seni-opera/"), env);
@@ -410,7 +410,7 @@ describe("subdomain-router incremental sync", () => {
 
     mdTime = "2026-11-28T09:00:00Z";
     mdBody = "## **13. Opera**\nIsi baru hasil edit guru.";
-    await cache.put("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3", new Response("stale"));
+    await cache.put(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`, new Response("stale"));
 
     const second = await sync(env);
     expect(second.changed).toBe(true);
@@ -418,7 +418,7 @@ describe("subdomain-router incremental sync", () => {
     expect(downloads.ids.slice(downloadsAfterFirst)).toEqual(["f-md1"]);
     const site = await kv.get("site:boy", "json");
     expect(site.materiBySlug["seni-opera"].html).toContain("Isi baru hasil edit guru.");
-    expect(cache._map.has("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3")).toBe(false);
+    expect(cache._map.has(`https://boy.manurhidma.my.id/materi/seni-opera/?__cv=${CACHE_VERSION}`)).toBe(false);
   });
 
   it("settings.json berubah hanya mengunduh settings, bukan semua .md", async () => {
@@ -677,6 +677,33 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect(ringkasanDariDokumen("a".repeat(200))).toBe("a".repeat(157) + "...");
   });
 
+  it("render mikro-parity: counter kotak mono, stagger kartu, tanpa card-foot kosong, justify, empty home", () => {
+    const hp = renderHomePage({ ...SITE, pelajaran: SITE.pelajaran });
+    expect(hp).toMatch(/class="count-box"[^>]*>1 Pelajaran</);
+    expect(hp).toMatch(/class="neu-card pel-card[^"]*anim-fadein/);
+    expect(hp).toContain("home-pad");
+    expect(hp).toMatch(/<style>[\s\S]*text-align: justify[\s\S]*<\/style>/);
+    const kosong = renderHomePage({ ...SITE, pelajaran: [] });
+    expect(kosong).toContain("Belum ada pelajaran");
+    expect(kosong).toContain("folder Drive");
+    // dua materi: kartu kedua ber-delay 0.04s seperti Stagger (motion.tsx:27)
+    const pelDua = {
+      ...SITE.pelajaran[0],
+      materi: [
+        ...SITE.pelajaran[0].materi,
+        { slug: "seni-vokal", judul: "Vokal", tanggal: "2026-11-02" },
+      ],
+    };
+    const pl = renderPelajaranPage(SITE, pelDua);
+    expect(pl).toMatch(/class="neu-card mat-card[^"]*anim-fadein[^"]*"/);
+    expect(pl).not.toMatch(/<div class="card-foot"><\/div>/);
+    expect(pl).toContain("animation-delay:0.04s");
+    const mat = renderMateriPage(SITE, SITE.materiBySlug["seni-opera"]);
+    expect(mat).toMatch(/<article class="prose anim-fadein">/);
+    expect(SITE_CSS).toContain(".materi-tab-indent {");
+    expect(SITE_CSS).toContain(".badge-kelas-x");
+  });
+
   it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {
     const html = renderHomePage(SITE);
     expect(html).toContain('data-tema="biru"');
@@ -691,7 +718,7 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
 
   it("renderMateriPage menyertakan konten, tombol kembali, dan placeholder youtube", () => {
     const html = renderMateriPage(SITE, SITE.materiBySlug["seni-opera"]);
-    expect(html).toContain('<article class="prose">');
+    expect(html).toContain('<article class="prose anim-fadein">');
     expect(html).toContain('id="13-opera"');
     expect(html).toContain('<div data-youtube="abc123XYZ_-"></div>');
     expect(html).toContain('<div data-youtube="staleYouTube1"></div>');
