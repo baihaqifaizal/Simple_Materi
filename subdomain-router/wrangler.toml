@@ -2,6 +2,13 @@ name = "subdomain-materi-router"
 main = "index.js"
 compatibility_date = "2024-01-01"
 
+# Route wildcard: semua subdomain guru ditangani router ini.
+# DNS-nya butuh record wildcard * (proxied) di zone manurhidma.my.id.
+# Host non-materi (www/app/api/materi) dilewaskan ke origin oleh index.js.
+routes = [
+  { pattern = "*.manurhidma.my.id/*", zone_name = "manurhidma.my.id" }
+]
+
 # Buat KV Namespace dengan: npx wrangler kv namespace create MATERI_KV
 # Lalu ganti id di bawah ini dengan ID yang muncul.
 [[kv_namespaces]]

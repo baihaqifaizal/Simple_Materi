@@ -222,8 +222,14 @@ export default {
     const url = new URL(request.url);
     const subdomain = extractSubdomain(url.hostname);
 
-    if (!subdomain || EXCLUDED.has(subdomain)) {
+    if (!subdomain) {
       return new Response("Not found", { status: 404 });
+    }
+
+    // Host non-materi (www/app/api/materi) dilewaskan ke origin semula -
+    // penting begitu route wildcard *.manurhidma.my.id aktif.
+    if (EXCLUDED.has(subdomain)) {
+      return fetch(request);
     }
 
     // 1. On-Demand Sync endpoint

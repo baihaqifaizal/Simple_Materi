@@ -132,6 +132,22 @@ describe("subdomain-router markdown & sync", () => {
     expect(page2.headers.get("X-Cache")).toBe("HIT");
   });
 
+  it("passes through non-materi hosts (www/app/api/materi) to origin instead of 404", async () => {
+    const passthrough = vi.fn(async (req) => new Response(`ORIGIN:${new URL(req.url).host}`, { status: 200 }));
+    vi.stubGlobal("fetch", passthrough);
+
+    const res = await worker.fetch(new Request("https://app.manurhidma.my.id/suatu/path"), {});
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("ORIGIN:app.manurhidma.my.id");
+    expect(passthrough).toHaveBeenCalledTimes(1);
+
+    const resApi = await worker.fetch(new Request("https://api.manurhidma.my.id/v1/x"), {});
+    expect(await resApi.text()).toBe("ORIGIN:api.manurhidma.my.id");
+
+    const resMateri = await worker.fetch(new Request("https://materi.manurhidma.my.id/"), {});
+    expect(await resMateri.text()).toBe("ORIGIN:materi.manurhidma.my.id");
+  });
+
   it("extracts folderId from full Google Drive URL and saves it to KV", async () => {
     const kv = createMemoryKV();
     const cache = createMemoryCache();
