@@ -646,3 +646,38 @@ export function renderSyncPage({ subdomain, status, message, result, savedFolder
     </section>`,
   });
 }
+
+/** Halaman 404 sederhana untuk guru yang belum sync (tanpa data situs di KV). */
+export function render404Page(subdomain) {
+  const host = `${escapeHtml(String(subdomain || ""))}.manurhidma.my.id`;
+  return `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>404 - ${host}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem;
+  background: #fdfbf7; color: #121212; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+.card {
+  max-width: 24rem; width: 100%; text-align: center; padding: 2.5rem 2rem;
+  background: #ffffff; border: 2.5px solid #121212; border-radius: .5rem; box-shadow: 5px 5px 0 #121212;
+}
+.kode { margin: 0; font-size: 3rem; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.pesan { margin: .75rem 0 0; font-weight: 600; }
+.host { margin: 1rem 0 0; font-size: .8rem; font-weight: 700; color: #404040; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="kode">404</p>
+    <p class="pesan">Materi belum tersedia di alamat ini.</p>
+    <p class="host">${host}</p>
+  </main>
+</body>
+</html>`;
+}

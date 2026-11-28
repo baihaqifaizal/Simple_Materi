@@ -6,7 +6,7 @@
  */
 
 import { fetchDriveFolderData } from "./drive.js";
-import { renderHomePage, renderMateriPage, renderPelajaranPage, renderSyncPage } from "./render.js";
+import { render404Page, renderHomePage, renderMateriPage, renderPelajaranPage, renderSyncPage } from "./render.js";
 
 const PAGES_HOST = "simple-materi.pages.dev";
 const EXCLUDED = new Set(["www", "app", "api", "materi"]);
@@ -390,6 +390,16 @@ export default {
     });
 
     const response = await fetch(newRequest);
+
+    // 404 dari Pages (guru belum sync / folder tak ada) diganti halaman 404
+    // sederhana milik router. Tidak di-cache agar begitu guru sync, pengunjung
+    // langsung melihat situs.
+    if (response.status === 404) {
+      return htmlResponse(render404Page(subdomain), 404, {
+        "X-Served-By": "subdomain-materi-router-404",
+      });
+    }
+
     const newHeaders = new Headers(response.headers);
     newHeaders.set("X-Served-By", "subdomain-materi-router");
 

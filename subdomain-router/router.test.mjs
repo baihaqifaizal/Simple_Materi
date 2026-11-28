@@ -252,6 +252,29 @@ describe("subdomain-router markdown & sync", () => {
     const savedConfig = await kv.get("config:siti", "json");
     expect(savedConfig.driveFolderId).toBe("folder-xyz");
   });
+
+  it("KV kosong + Pages 404 balas halaman 404 sederhana, bukan body Pages, dan tidak masuk edge cache", async () => {
+    const kv = createMemoryKV();
+    const cache = createMemoryCache();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("PAGES-NOT-FOUND", { status: 404 })));
+    const env = { MATERI_KV: kv, __mockCache: cache };
+    const res = await worker.fetch(new Request("https://baru.manurhidma.my.id/"), env);
+    expect(res.status).toBe(404);
+    const html = await res.text();
+    expect(html).toContain("Materi belum tersedia di alamat ini.");
+    expect(html).toContain("baru.manurhidma.my.id");
+    expect(html).not.toContain("PAGES-NOT-FOUND");
+    expect(cache._map.size).toBe(0);
+  });
+
+  it("KV kosong + Pages punya isi tetap diproxy utuh (guru gaya build lama)", async () => {
+    const kv = createMemoryKV();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("PAGES-SITE", { status: 200 })));
+    const env = { MATERI_KV: kv };
+    const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/"), env);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("PAGES-SITE");
+  });
 });
 
 describe("subdomain-router incremental sync", () => {
