@@ -125,3 +125,46 @@ link Drive. Urutan tab menjadi `Materi | Simulasi | Pengaturan`.
 - Verifikasi: `node --test` 30/30 (view + lib, termasuk 3 kasus normalize/save);
   smoke wrangler dev: simpan link Drive penuh → tersimpan sebagai ID murni,
   prefill benar, tab Materi tanpa input folder.
+
+## Revisi 3 (2026-11-28) - sync inkremental per file + prompt AI
+
+Permintaan owner: guru mengelola `.md` **dan** `settings.json` lewat AI chat;
+klik **Sync** cukup memvalidasi ulang per file (bukan mengunduh ulang seluruh
+folder), termasuk `settings.json`.
+
+### Router (subdomain-router)
+
+- **Manifest sync**: KV key baru `synced:<subdomain>` berisi
+  `{ settings: {id, modifiedTime, parsed} | null, files: { [namaFile]: {id, modifiedTime} } }`.
+- **`fetchDriveFolderData(folderId, apiKey, fallbackSettings, prev)`** menerima
+  snapshot sebelumnya (`{ site, manifest }`) dan melakukan:
+  - list root + subfolder `md/` **atau** `materi/` (penamaan baru kini didukung);
+  - `settings.json` diunduh ulang hanya jika `id`/`modifiedTime` berubah;
+  - `.md` diunduh ulang hanya jika `id`/`modifiedTime` berubah atau file baru;
+  - file yang hilang dari Drive dihapus dari snapshot;
+  - judul item pelajaran dihitung ulang dari `settings.json` tanpa unduh ulang
+    (entry materi menyimpan `judulMd` = judul frontmatter);
+  - tidak ada perubahan sama sekali -> `changed: false`, KV & cache tidak disentuh.
+- **`/sync`** menulis `site:` + `synced:` hanya saat `changed`; purge edge cache
+  menyertakan snapshot lama agar path file terhapus ikut bersih; ringkasan JSON
+  kini berisi `changed`, `changedCount`, `fileCount`, `purgedCount`.
+- Kontrak lama tetap: sync pertama (tanpa manifest) = unduh penuh; site tanpa
+  manifest (deploy lama) otomatis full re-sync.
+
+### Dashboard (simulasi-platform)
+
+- Panduan tab Materi menambah blok **"Prompt untuk AI"** siap tempel (tombol
+  `Salin Prompt` via `data-copy-text` - salin teks mentah, bukan URL) berisi
+  aturan format .md, penamaan file, sintaks gambar `![ket](gambar/nama.png)`,
+  dan **kewajiban memperbarui `settings.json`** tiap tambah/ubah/hapus file -
+  sesuai skema asli Simple_Materi (`judulMateri`, `visible`, `kelas`).
+- Sintaks gambar di panduan dikoreksi: `!namafile.png` (tak didukung parser)
+  diganti `![keterangan gambar](gambar/nama-file.png)`.
+
+### Verifikasi
+
+- Router: `npx vitest run` 87/87 (termasuk 5 kasus inkremental baru: no-change
+  tanpa unduh/tulis, satu .md berubah, settings-only berubah, file terhapus,
+  subfolder `materi/`); vitest.config include diperluas ke `subdomain-router/`.
+- Dashboard: `node --test` 34/34 (4 kasus baru: blok prompt, aturan settings.json,
+  sintaks gambar, handler `data-copy-text`).

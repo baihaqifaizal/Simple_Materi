@@ -9,6 +9,6 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.{ts,mjs}", "components/**/*.test.tsx", "*.test.mjs", "*.test.ts"],
+    include: ["lib/**/*.test.{ts,mjs}", "components/**/*.test.tsx", "*.test.mjs", "*.test.ts", "subdomain-router/**/*.test.mjs"],
   },
 });

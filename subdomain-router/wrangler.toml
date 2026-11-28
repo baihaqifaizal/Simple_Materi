@@ -2,3 +2,11 @@ name = "subdomain-materi-router"
 main = "index.js"
 compatibility_date = "2024-01-01"
 
+# Buat KV Namespace dengan: npx wrangler kv namespace create MATERI_KV
+# Lalu ganti id di bawah ini dengan ID yang muncul.
+[[kv_namespaces]]
+binding = "MATERI_KV"
+id = "699d48d88bfa4a00a03e9bc98ac090f7"
+
+# GOOGLE_DRIVE_API_KEY diset lewat secret, bukan di file ini:
+#   npx wrangler secret put GOOGLE_DRIVE_API_KEY
