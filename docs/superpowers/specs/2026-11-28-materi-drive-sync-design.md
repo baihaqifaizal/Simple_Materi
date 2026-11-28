@@ -74,6 +74,8 @@ pecah saat file diganti).
 - Proxy gambar `/gambar/<nama>` di subdomain-router (manifest Drive, purge gambar).
 - `drive.js`: dukung nama subfolder `materi/` (selain `md/`) dan manifest gambar.
 - File `prompt-ai-materi.md` + seksi README "Alur Drive".
+- Fix sisi router: catch `/sync` membalas JSON saat `wantsJson` (dashboard sudah
+  mengirim `Accept: application/json`, jadi fix ini teradopsi otomatis).
 
 ## Keputusan minor (buat pembangun)
 
@@ -85,3 +87,23 @@ pecah saat file diganti).
 - Simulasi-platform: verifikasi manual via `npm run dev` + worker lokal
   (login guru → sync → daftar tampil). Tidak ada test suite di proyek ini sebelumnya.
 - Uji ujung-ke-ujung dengan folder Drive sungguhan (settings.json + materi/ + gambar/).
+
+## Revisi 1 (2026-11-28) — mobile-first & rapikan tumpang tindih
+
+Permintaan owner: enak di hape, hilangkan fitur/navigasi yang tumpang tindih,
+Materi di depan Simulasi. Diterapkan di dashboard `simulasi-platform`:
+
+- **Materi jadi halaman utama**: urutan tab `Materi | Simulasi` di kedua halaman;
+  login dan `GET /guru` (sudah login) mendarat di `/guru/materi`.
+- **Navigasi tidak dobel**: tombol "← Simulasi" di header halaman Materi dihapus —
+  pindah tab cukup lewat baris tab.
+- **Pesan tidak dobel**: empty state "Belum pernah sync." muncul tepat satu kali
+  (di kartu Sinkron); kartu Materi Saya memakai kalimat berbeda.
+- **Label tidak berbenturan**: field "Materi" pada form upload/edit simulasi
+  diganti "Nama Simulasi" (kolom DB `material` tidak berubah).
+- **Hape**: header boleh wrap (`flex-wrap`) agar brand + tombol tidak sesak di
+  layar sempit; sisanya (target tap 44px+, grid menumpuk, filter bertumpuk)
+  sudah ada dari sebelumnya.
+- Verifikasi: test view diperluas jadi 21 kasus (urutan tab, tanpa navigasi dobel,
+  empty state tunggal, label baru) — RED→GREEN, `node --test` 21/21; smoke test
+  wrangler dev: login → `/guru/materi`, dashboard memuat label baru.
