@@ -38,6 +38,7 @@ function flattenSettings(settings) {
     namaGuru: settings.namaGuru || "Guru",
     judulSitus: settings.judulSitus || `Materi ${settings.namaGuru || "Guru"}`,
     deskripsi: settings.deskripsi || "",
+    temaWarna: settings.temaWarna || "biru",
     pemberitahuan: settings.pemberitahuan || "",
     fotoProfil: settings.fotoProfil || "",
   };

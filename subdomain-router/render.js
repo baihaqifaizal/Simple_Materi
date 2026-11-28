@@ -416,6 +416,13 @@ function namaGuruTampil(nama) {
   return /^(Pak|Bu) /.test(nama) ? nama : `Pak ${nama}`;
 }
 
+/* Palet tema guru — nilai persis lib/theme.ts */
+const PALET_TEMA = ["biru", "merah", "kuning", "hijau", "ungu", "jingga"];
+
+function temaValid(input) {
+  return PALET_TEMA.includes(input) ? input : "biru";
+}
+
 function badge(text, extraClass = "") {
   return `<span class="chip chip-primary ${extraClass}">${text}</span>`;
 }
@@ -437,7 +444,7 @@ function backButton(href, label) {
 function layoutHtml({ title, site, bodyHtml, narrow = false }) {
   const settings = site?.settings || {};
   return `<!DOCTYPE html>
-<html lang="id" data-tema="biru">
+<html lang="id" data-tema="${temaValid(settings.temaWarna)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />

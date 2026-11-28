@@ -38,6 +38,57 @@ function createMemoryCache() {
   };
 }
 
+// Helper lintas-describe: dipakai test sync inkremental dan test paritas tampilan.
+function createDriveEnv(kv, cache, handler) {
+  const downloads = { count: 0, ids: [] };
+  const fetchMock = vi.fn(async (url) => {
+    const u = String(url && url.url ? url.url : url);
+    if (u.includes("?q=")) {
+      return new Response(JSON.stringify({ files: handler.list(u) }), { status: 200 });
+    }
+    const m = u.match(/\/files\/([^?/]+)\?/);
+    if (m) {
+      const id = decodeURIComponent(m[1]);
+      downloads.count += 1;
+      downloads.ids.push(id);
+      const body = handler.file(id);
+      if (body === undefined) return new Response("not found", { status: 404 });
+      return new Response(body, { status: 200 });
+    }
+    return new Response("not found", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return {
+    downloads,
+    env: {
+      SYNC_TOKEN: "rahasia",
+      GOOGLE_DRIVE_API_KEY: "api-key",
+      MATERI_KV: kv,
+      __mockCache: cache,
+    },
+  };
+}
+
+async function sync(env) {
+  const res = await worker.fetch(
+    new Request("https://boy.manurhidma.my.id/sync?token=rahasia", { method: "POST" }),
+    env
+  );
+  expect(res.status).toBe(200);
+  return res.json();
+}
+
+const SETTINGS = {
+  namaGuru: "Boy",
+  pelajaran: [
+    { judul: "Seni XII", kelas: "XII", visible: "active", materi: [{ judulMateri: "Genre", file: "1_seni-opera.md" }] },
+  ],
+};
+const ROOT_FILES = [
+  { id: "f-set", name: "settings.json", mimeType: "application/json", modifiedTime: "2026-11-28T00:00:00Z" },
+  { id: "f-md1", name: "1_seni-opera.md", mimeType: "text/markdown", modifiedTime: "2026-11-28T00:00:00Z" },
+];
+
 describe("subdomain-router markdown & sync", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -312,57 +363,6 @@ describe("subdomain-router incremental sync", () => {
     vi.restoreAllMocks();
   });
 
-  // handler: { list(url) -> files[], file(id) -> body string (undefined = 404) }
-  function createDriveEnv(kv, cache, handler) {
-    const downloads = { count: 0, ids: [] };
-    const fetchMock = vi.fn(async (url) => {
-      const u = String(url && url.url ? url.url : url);
-      if (u.includes("?q=")) {
-        return new Response(JSON.stringify({ files: handler.list(u) }), { status: 200 });
-      }
-      const m = u.match(/\/files\/([^?/]+)\?/);
-      if (m) {
-        const id = decodeURIComponent(m[1]);
-        downloads.count += 1;
-        downloads.ids.push(id);
-        const body = handler.file(id);
-        if (body === undefined) return new Response("not found", { status: 404 });
-        return new Response(body, { status: 200 });
-      }
-      return new Response("not found", { status: 404 });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    return {
-      downloads,
-      env: {
-        SYNC_TOKEN: "rahasia",
-        GOOGLE_DRIVE_API_KEY: "api-key",
-        MATERI_KV: kv,
-        __mockCache: cache,
-      },
-    };
-  }
-
-  async function sync(env) {
-    const res = await worker.fetch(
-      new Request("https://boy.manurhidma.my.id/sync?token=rahasia", { method: "POST" }),
-      env
-    );
-    expect(res.status).toBe(200);
-    return res.json();
-  }
-
-  const SETTINGS = {
-    namaGuru: "Boy",
-    pelajaran: [
-      { judul: "Seni XII", kelas: "XII", visible: "active", materi: [{ judulMateri: "Genre", file: "1_seni-opera.md" }] },
-    ],
-  };
-  const ROOT_FILES = [
-    { id: "f-set", name: "settings.json", mimeType: "application/json", modifiedTime: "2026-11-28T00:00:00Z" },
-    { id: "f-md1", name: "1_seni-opera.md", mimeType: "text/markdown", modifiedTime: "2026-11-28T00:00:00Z" },
-  ];
-
   it("sync kedua tanpa perubahan tidak mengunduh apa pun dan tidak menulis ulang KV", async () => {
     const kv = createMemoryKV({ "config:boy": JSON.stringify({ driveFolderId: "folder-123" }) });
     const cache = createMemoryCache();
@@ -635,5 +635,23 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     const good =
       '<div data-youtube="fWWOq52bDng"></div><p>teks biasa</p><figure class="materi-gambar"><img src="https://x/y.png" alt="k" loading="lazy" /><figcaption>k</figcaption></figure>';
     expect(postProcessMateriHtml(good)).toBe(good);
+  });
+
+  it("temaWarna guru ikut ke KV saat sync dan jadi data-tema; tak valid fallback biru", async () => {
+    const kv = createMemoryKV({ "config:boy": JSON.stringify({ driveFolderId: "folder-123" }) });
+    const { env } = createDriveEnv(kv, createMemoryCache(), {
+      list: () => ROOT_FILES,
+      file: (id) => (id === "f-set" ? JSON.stringify({ ...SETTINGS, temaWarna: "hijau" }) : "# Opera"),
+    });
+    await sync(env);
+    const site = await kv.get("site:boy", "json");
+    expect(site.settings.temaWarna).toBe("hijau");
+
+    const html = renderHomePage({ ...SITE, settings: { ...SITE.settings, temaWarna: "hijau" } });
+    expect(html).toContain('data-tema="hijau"');
+    const aneh = renderHomePage({ ...SITE, settings: { ...SITE.settings, temaWarna: "pink" } });
+    expect(aneh).toContain('data-tema="biru"');
+    const kosong = renderHomePage({ ...SITE, settings: { ...SITE.settings, temaWarna: "" } });
+    expect(kosong).toContain('data-tema="biru"');
   });
 });
