@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import worker from "./index.js";
-import { markdownToHtml, slugify } from "./markdown.js";
+import { markdownToHtml, postProcessMateriHtml, slugify } from "./markdown.js";
+import { renderHomePage, renderMateriPage } from "./render.js";
 
 function createMemoryKV(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -64,6 +65,79 @@ describe("subdomain-router markdown & sync", () => {
     expect(res.status).toBe(401);
   });
 
+  it("POST /sync saat Drive gagal (mis. rate limit 403) balas JSON berisi pesan + hint kuota", async () => {
+    const kv = createMemoryKV({
+      "config:boy": JSON.stringify({ driveFolderId: "folder-123" }),
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ error: { errors: [{ message: "rateLimitExceeded" }] } }), { status: 403 })
+      )
+    );
+    const env = { SYNC_TOKEN: "rahasia", GOOGLE_DRIVE_API_KEY: "api-key", MATERI_KV: kv };
+    const res = await worker.fetch(
+      new Request("https://boy.manurhidma.my.id/sync?token=rahasia", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      }),
+      env
+    );
+    expect(res.status).toBe(500);
+    const json = await res.json();
+    expect(json.ok).toBe(false);
+    expect(json.error).toContain("Google Drive list gagal (403)");
+    expect(json.error).toContain("kuota");
+  });
+
+  it("KV setengah-jadi (site ada, manifest belum) tetap sync sukses tanpa crash", async () => {
+    const kv = createMemoryKV({
+      "config:boy": JSON.stringify({ driveFolderId: "folder-123" }),
+      // site ada tapi synced: (manifest) belum — kondisi propagasi KV
+      "site:boy": JSON.stringify({ syncedAt: "2026-11-28T00:00:00Z", materiBySlug: {}, pelajaran: [] }),
+    });
+    const fetchMock = vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes("files?q=")) {
+        return new Response(
+          JSON.stringify({
+            files: [
+              { id: "f-set", name: "settings.json", mimeType: "application/json", modifiedTime: "2026-11-28T00:00:00Z" },
+              { id: "f-md1", name: "1_seni-opera.md", mimeType: "text/markdown", modifiedTime: "2026-11-28T00:00:00Z" },
+            ],
+          }),
+          { status: 200 }
+        );
+      }
+      if (u.includes("/f-set?")) {
+        return new Response(
+          JSON.stringify({
+            namaGuru: "Boy",
+            pelajaran: [{ judul: "Seni XII", kelas: "XII", visible: "active", materi: [{ judulMateri: "Genre", file: "1_seni-opera.md" }] }],
+          }),
+          { status: 200 }
+        );
+      }
+      if (u.includes("/f-md1?")) {
+        return new Response("## **13. Opera**\nSeni panggung megah.", { status: 200 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const env = { SYNC_TOKEN: "rahasia", GOOGLE_DRIVE_API_KEY: "api-key", MATERI_KV: kv };
+    const res = await worker.fetch(
+      new Request("https://boy.manurhidma.my.id/sync?token=rahasia", { method: "POST" }),
+      env
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.ok).toBe(true);
+    expect(json.fileCount).toBe(1);
+    // manifest kini ikut tersimpan agar sync berikutnya benar-benar inkremental
+    expect(kv._store.has("synced:boy")).toBe(true);
+  });
+
   it("POST /sync fetches Drive files, saves to KV, purges Edge Cache, and serves cached HTML", async () => {
     const kv = createMemoryKV({
       "config:boy": JSON.stringify({ driveFolderId: "folder-123" }),
@@ -71,7 +145,7 @@ describe("subdomain-router markdown & sync", () => {
     const cache = createMemoryCache();
 
     // Seed stale cache entry
-    await cache.put("https://boy.manurhidma.my.id/materi/seni-opera/", new Response("stale"));
+    await cache.put("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3", new Response("stale"));
 
     const fetchMock = vi.fn(async (url) => {
       const u = String(url);
@@ -117,7 +191,7 @@ describe("subdomain-router markdown & sync", () => {
     const syncJson = await syncRes.json();
     expect(syncJson.ok).toBe(true);
     expect(syncJson.fileCount).toBe(1);
-    expect(cache._map.has("https://boy.manurhidma.my.id/materi/seni-opera/")).toBe(false);
+    expect(cache._map.has("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3")).toBe(false);
 
     // First visit: MISS from Edge Cache, rendered from KV and cached
     const page1 = await worker.fetch(new Request("https://boy.manurhidma.my.id/materi/seni-opera/"), env);
@@ -276,7 +350,7 @@ describe("subdomain-router incremental sync", () => {
 
     mdTime = "2026-11-28T09:00:00Z";
     mdBody = "## **13. Opera**\nIsi baru hasil edit guru.";
-    await cache.put("https://boy.manurhidma.my.id/materi/seni-opera/", new Response("stale"));
+    await cache.put("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3", new Response("stale"));
 
     const second = await sync(env);
     expect(second.changed).toBe(true);
@@ -284,7 +358,7 @@ describe("subdomain-router incremental sync", () => {
     expect(downloads.ids.slice(downloadsAfterFirst)).toEqual(["f-md1"]);
     const site = await kv.get("site:boy", "json");
     expect(site.materiBySlug["seni-opera"].html).toContain("Isi baru hasil edit guru.");
-    expect(cache._map.has("https://boy.manurhidma.my.id/materi/seni-opera/")).toBe(false);
+    expect(cache._map.has("https://boy.manurhidma.my.id/materi/seni-opera/?__cv=v3")).toBe(false);
   });
 
   it("settings.json berubah hanya mengunduh settings, bukan semua .md", async () => {
@@ -365,5 +439,148 @@ describe("subdomain-router incremental sync", () => {
     expect(result.fileCount).toBe(1);
     const site = await kv.get("site:boy", "json");
     expect(site.materiBySlug["seni-opera"].html).toContain("subfolder materi");
+  });
+});
+
+describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const SITE = {
+    syncedAt: "2026-11-28T00:00:00Z",
+    settings: {
+      namaGuru: "Boy",
+      judulSitus: "Materi Pak Boy",
+      deskripsi: "Portal pelajaran. Kunjungi https://contoh.id ya",
+      pemberitahuan: "Ujian mulai minggu depan",
+      fotoProfil: "profile.jpg",
+    },
+    pelajaran: [
+      { judul: "Seni XII", slug: "seni-xii", kelas: "XII", materi: [{ slug: "seni-opera", judul: "Opera", tanggal: "2026-11-01" }] },
+    ],
+    materiBySlug: {
+      "seni-opera": {
+        slug: "seni-opera",
+        judul: "Opera",
+        tanggal: "2026-11-01",
+        pelajaranJudul: "Seni XII",
+        pelajaranSlug: "seni-xii",
+        html: '<h2 id="13-opera"><strong>13. Opera</strong></h2><div data-youtube="abc123XYZ_-"></div><p>:::youtube staleYouTube1</p><p>!https://cdn.contoh.com/lama.jpg ket lama</p>',
+      },
+    },
+  };
+
+  it("markdownToHtml: :::youtube & URL YouTube berdiri sendiri jadi placeholder div", () => {
+    const html = markdownToHtml("## Video\n\n:::youtube dQw4w9WgXcQ\n\nhttps://youtu.be/abc123XYZ_-");
+    expect(html).toContain('<div data-youtube="dQw4w9WgXcQ"></div>');
+    expect(html).toContain('<div data-youtube="abc123XYZ_-"></div>');
+    expect(html).not.toContain(":::youtube");
+    expect(html).not.toContain("<p>https://youtu.be");
+  });
+
+  it("markdownToHtml: URL non-YouTube tetap paragraf biasa", () => {
+    const html = markdownToHtml("https://contoh.id/halaman");
+    expect(html).toContain("<p>https://contoh.id/halaman</p>");
+  });
+
+  it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {
+    const html = renderHomePage(SITE);
+    expect(html).toContain('data-tema="biru"');
+    expect(html).toContain('id="theme-toggle"');
+    expect(html).toContain("neu-card pel-card");
+    expect(html).toContain("card-kelas-xii");
+    expect(html).toContain('src="/gambar/profile.jpg"');
+    expect(html).toContain("Kelas XII");
+    // teks bertaut pada deskripsi
+    expect(html).toContain('href="https://contoh.id/"');
+  });
+
+  it("renderMateriPage menyertakan konten, tombol kembali, dan placeholder youtube", () => {
+    const html = renderMateriPage(SITE, SITE.materiBySlug["seni-opera"]);
+    expect(html).toContain('<article class="prose">');
+    expect(html).toContain('id="13-opera"');
+    expect(html).toContain('<div data-youtube="abc123XYZ_-"></div>');
+    expect(html).toContain('<div data-youtube="staleYouTube1"></div>');
+    expect(html).toContain('<figure class="materi-gambar"><img src="https://cdn.contoh.com/lama.jpg"');
+    expect(html).toContain('href="/pelajaran/seni-xii/"');
+    expect(html).toContain("Kembali ke Seni XII");
+  });
+
+  it("GET /gambar/<nama> mem-proxy file Drive dari manifest synced, lalu HIT cache", async () => {
+    const kv = createMemoryKV({
+      "site:boy": JSON.stringify(SITE),
+      "synced:boy": JSON.stringify({
+        files: {},
+        gambar: { "tes.png": { id: "img-9", modifiedTime: "2026-11-01T00:00:00Z" } },
+      }),
+    });
+    const cache = createMemoryCache();
+    const fetchMock = vi.fn(async (url) => {
+      const u = String(url && url.url ? url.url : url);
+      if (u.includes("/files/img-9?")) {
+        return new Response("PNGDATA", { status: 200, headers: { "Content-Type": "image/png" } });
+      }
+      return new Response("not found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const env = { MATERI_KV: kv, GOOGLE_DRIVE_API_KEY: "api-key", __mockCache: cache };
+
+    const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/gambar/tes.png"), env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/png");
+    expect(res.headers.get("X-Served-By")).toBe("subdomain-materi-router-gambar");
+    expect(await res.text()).toBe("PNGDATA");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("alt=media");
+
+    const res2 = await worker.fetch(new Request("https://boy.manurhidma.my.id/gambar/tes.png"), env);
+    expect(res2.headers.get("X-Cache")).toBe("HIT");
+
+    const res404 = await worker.fetch(new Request("https://boy.manurhidma.my.id/gambar/tidak-ada.png"), env);
+    expect(res404.status).toBe(404);
+  });
+
+  it("GET /gambar tanpa manifest/API key balas 404, bukan fallback Pages", async () => {
+    const kv = createMemoryKV({ "site:boy": JSON.stringify(SITE) });
+    const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/gambar/tes.png"), {
+      MATERI_KV: kv,
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it("markdownToHtml: !URL jadi gambar (dengan/tanpa caption), termasuk lanjutan list", () => {
+    const html = markdownToHtml(
+      "!https://cdn.contoh.com/a.jpg?v=1 ini ketnya\n\n!https://cdn.contoh.com/b.png\n\n- poin satu\n- !https://cdn.contoh.com/c.png ket list"
+    );
+    expect(html).toContain(
+      '<figure class="materi-gambar"><img src="https://cdn.contoh.com/a.jpg?v=1" alt="ini ketnya" loading="lazy" /><figcaption>ini ketnya</figcaption></figure>'
+    );
+    expect(html).toContain('<img src="https://cdn.contoh.com/b.png" alt="Gambar"');
+    expect(html).toContain('<li><figure class="materi-gambar">');
+    expect(html).toContain("<figcaption>ket list</figcaption>");
+    // !YouTube URL tidak diubah jadi gambar
+    const yt = markdownToHtml("!https://youtu.be/abc123XYZ_-");
+    expect(yt).not.toContain("<img");
+  });
+
+  it("postProcessMateriHtml: memperbaiki HTML lama di KV (:::youtube & !URL mentah)", () => {
+    const stale =
+      "<p>Tonton dulu ya.</p>\n<p>:::youtube fWWOq52bDng</p>\n<p>!https://cdn.shopify.com/f/a.jpg?v=1736838102 begitupula gambar dari eksternal</p>\n<p>https://youtu.be/abc123XYZ_-</p>";
+    const fixed = postProcessMateriHtml(stale);
+    expect(fixed).toContain('<div data-youtube="fWWOq52bDng"></div>');
+    expect(fixed).not.toContain(":::youtube");
+    expect(fixed).toContain(
+      '<figure class="materi-gambar"><img src="https://cdn.shopify.com/f/a.jpg?v=1736838102"'
+    );
+    expect(fixed).toContain("<figcaption>begitupula gambar dari eksternal</figcaption>");
+    expect(fixed).toContain('<div data-youtube="abc123XYZ_-"></div>');
+    expect(fixed).not.toContain("<p>!");
+  });
+
+  it("postProcessMateriHtml idempoten pada HTML yang sudah benar", () => {
+    const good =
+      '<div data-youtube="fWWOq52bDng"></div><p>teks biasa</p><figure class="materi-gambar"><img src="https://x/y.png" alt="k" loading="lazy" /><figcaption>k</figcaption></figure>';
+    expect(postProcessMateriHtml(good)).toBe(good);
   });
 });

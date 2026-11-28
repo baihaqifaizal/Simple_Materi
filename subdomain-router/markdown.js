@@ -90,8 +90,97 @@ function renderTable(lines) {
   return `<div class="table-wrap"><table>${thead}${tbody}</table></div>`;
 }
 
+// ── YouTube: directive :::youtube & URL berdiri sendiri -> placeholder div ──
+const YT_ID_REG = /^[A-Za-z0-9_-]+$/;
+
+function idDariUrlYoutube(url) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+
+  let id;
+  if (parsed.hostname === "youtu.be") {
+    id = parsed.pathname.split("/").filter(Boolean)[0] ?? null;
+  } else if (parsed.pathname === "/watch") {
+    id = parsed.searchParams.get("v");
+  } else {
+    const cocok = parsed.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/]+)/);
+    id = cocok ? cocok[1] : null;
+  }
+
+  return id && YT_ID_REG.test(id) ? id : null;
+}
+
+function ambilIdYoutube(token) {
+  const bersih = token.trim();
+  if (/^https?:\/\//i.test(bersih)) return idDariUrlYoutube(bersih);
+  const id = bersih.replace(/^.*(?:v=|youtu\.be\/|embed\/)/, "");
+  return YT_ID_REG.test(id) ? id : null;
+}
+
+export function preprocessYoutube(isi) {
+  const denganDirective = String(isi || "").replace(
+    /^\s*:::youtube\s+(\S+)\s*$/gm,
+    (_m, token) => {
+      const id = ambilIdYoutube(token);
+      return id ? `\n\n<div data-youtube="${id}"></div>\n\n` : "";
+    }
+  );
+
+  // URL YouTube biasa, hanya bila berdiri sendiri di satu baris.
+  return denganDirective.replace(
+    /^[ \t]*(https?:\/\/\S+)[ \t]*$/gm,
+    (cocok, tautan) => {
+      const id = idDariUrlYoutube(tautan);
+      return id ? `\n\n<div data-youtube="${id}"></div>\n\n` : cocok;
+    }
+  );
+}
+
+/** Encode path per segmen; jangan double-encode nama yang sudah ber-%20. */
+function encodeAlamat(alamat) {
+  return String(alamat || "")
+    .split("/")
+    .map((bagian) => {
+      try {
+        return encodeURIComponent(decodeURIComponent(bagian));
+      } catch {
+        return encodeURIComponent(bagian);
+      }
+    })
+    .join("/");
+}
+
+// Konten <li>: embed mentah hasil preprocess lolos tanpa di-escape
+function barisList(konten) {
+  if (/^<(?:div data-youtube=|figure class="materi-gambar"|img )/.test(konten)) return konten;
+  return renderInline(konten);
+}
+
+// Baris tunggal !<url> [caption] -> <figure>/<img> (kecuali URL YouTube).
+// Marker list (- / 1.) di depan diizinkan seperti perilaku sistem lama.
+export function preprocessGambar(isi) {
+  return String(isi || "").replace(
+    /^([ \t]*(?:[-*+]\s+|\d+\.\s+)?)!(https?:\/\/\S+)([ \t]+[^\n]+)?[ \t]*$/gm,
+    (cocok, awalan, tautan, caption) => {
+      if (idDariUrlYoutube(tautan)) return cocok;
+      const src = escapeHtml(tautan.trim());
+      const ket = caption ? caption.trim() : "";
+      if (ket) {
+        return `${awalan}<figure class="materi-gambar"><img src="${src}" alt="${escapeHtml(ket)}" loading="lazy" /><figcaption>${escapeHtml(ket)}</figcaption></figure>`;
+      }
+      const alt = /gemini\.google/i.test(tautan) ? "Gambar Gemini" : "Gambar";
+      return `${awalan}<img src="${src}" alt="${alt}" loading="lazy" />`;
+    }
+  );
+}
+
 export function markdownToHtml(rawContent) {
-  const lines = String(rawContent || "").split(/\r?\n/);
+  const lines = preprocessGambar(preprocessYoutube(rawContent)).split(/\r?\n/);
   const out = [];
   let inDetails = false;
   let inCode = false;
@@ -194,7 +283,7 @@ export function markdownToHtml(rawContent) {
         listType = "ul";
         out.push("<ul>");
       }
-      out.push(`<li>${renderInline(ulMatch[1])}</li>`);
+      out.push(`<li>${barisList(ulMatch[1])}</li>`);
       continue;
     }
 
@@ -206,13 +295,24 @@ export function markdownToHtml(rawContent) {
         listType = "ol";
         out.push("<ol>");
       }
-      out.push(`<li>${renderInline(olMatch[1])}</li>`);
+      out.push(`<li>${barisList(olMatch[1])}</li>`);
       continue;
     }
 
     flushList();
 
     if (!line.trim()) {
+      continue;
+    }
+
+    // Embed mentah hasil preprocess lolos apa adanya (jangan dibungkus <p>)
+    const trimmed = line.trim();
+    if (/^<(?:div data-youtube="[A-Za-z0-9_-]+"|figure class="materi-gambar"|img )/.test(trimmed)) {
+      if (listType) {
+        out.push(`<li>${trimmed}</li>`);
+      } else {
+        out.push(trimmed);
+      }
       continue;
     }
 
@@ -226,4 +326,41 @@ export function markdownToHtml(rawContent) {
   }
 
   return out.join("\n");
+}
+
+/**
+ * Perbaiki HTML lama yang tersimpan di KV (di-parse sebelum dukungan
+ * :::youtube / !URL) saat dirender, tanpa perlu sync ulang. Idempoten:
+ * HTML yang sudah benar lewat tanpa perubahan.
+ */
+export function postProcessMateriHtml(html) {
+  let out = String(html || "");
+
+  // <p>:::youtube ID</p> -> placeholder embed
+  out = out.replace(
+    /<p>\s*:::youtube\s+([A-Za-z0-9_-]+)\s*<\/p>/g,
+    (_m, id) => `\n<div data-youtube="${id}"></div>\n`
+  );
+
+  // <p>https://youtu.be/ID</p> (dan varian watch/shorts/embed) -> placeholder embed
+  out = out.replace(
+    /<p>\s*(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})\s*<\/p>/g,
+    (_m, id) => `\n<div data-youtube="${id}"></div>\n`
+  );
+
+  // <p>!URL caption</p> / <li>!URL</li> dari HTML lama -> gambar
+  out = out.replace(
+    /<(p|li)>!(https?:\/\/[^\s<]+)((?:[ \t]+[^<]*?)?)<\/\1>/g,
+    (m, tag, tautan, caption) => {
+      if (idDariUrlYoutube(tautan)) return m;
+      const src = escapeHtml(tautan);
+      const ket = (caption || "").trim();
+      const isi = ket
+        ? `<figure class="materi-gambar"><img src="${src}" alt="${escapeHtml(ket)}" loading="lazy" /><figcaption>${escapeHtml(ket)}</figcaption></figure>`
+        : `<img src="${src}" alt="Gambar" loading="lazy" />`;
+      return tag === "li" ? `<li>${isi}</li>` : isi;
+    }
+  );
+
+  return out;
 }

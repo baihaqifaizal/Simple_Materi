@@ -10,6 +10,21 @@ import { renderHomePage, renderMateriPage, renderPelajaranPage, renderSyncPage }
 
 const PAGES_HOST = "simple-materi.pages.dev";
 const EXCLUDED = new Set(["www", "app", "api", "materi"]);
+const DRIVE_FILES_API = "https://www.googleapis.com/drive/v3/files";
+const GAMBAR_MIME = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  avif: "image/avif",
+};
+
+function mimeGambar(nama) {
+  const ext = String(nama).split(".").pop().toLowerCase();
+  return GAMBAR_MIME[ext] || "application/octet-stream";
+}
 
 function extractSubdomain(hostname) {
   const host = String(hostname || "").toLowerCase();
@@ -66,6 +81,14 @@ async function resolveDriveConfig(subdomain, url, env, pagesSettings) {
   return { folderId, queryFolderId, savedFolderId: kvConfig?.driveFolderId || "", validToken };
 }
 
+// Versi kunci cache halaman: naikkan saat renderer berubah agar entri lama
+// otomatis tidak ter-match lagi (tanpa purge manual).
+const CACHE_VERSION = "v3";
+
+function pageCacheKey(origin, path) {
+  return new Request(`${origin}${path}?__cv=${CACHE_VERSION}`);
+}
+
 export async function purgeGuruCache(cache, origin, sites) {
   if (!cache || typeof cache.delete !== "function") return 0;
 
@@ -86,7 +109,7 @@ export async function purgeGuruCache(cache, origin, sites) {
   let count = 0;
   await Promise.all(
     Array.from(paths).map(async (p) => {
-      await cache.delete(new Request(`${origin}${p}`));
+      await cache.delete(pageCacheKey(origin, p));
       count++;
     })
   );
@@ -164,11 +187,15 @@ async function handleSync(request, url, subdomain, env) {
 
   const prevSite = await env.MATERI_KV.get(`site:${subdomain}`, "json");
   const prevManifest = await env.MATERI_KV.get(`synced:${subdomain}`, "json");
+  // site & manifest ditulis berpasangan; kalau KV masih propagasi dan hanya
+  // satu yang terbaca, anggap belum pernah sync (unduh penuh, tanpa state
+  // setengah jadi).
+  const prev = prevSite && prevManifest ? { site: prevSite, manifest: prevManifest } : null;
   const result = await fetchDriveFolderData(
     folderId,
     env.GOOGLE_DRIVE_API_KEY,
     pagesSettings,
-    { site: prevSite, manifest: prevManifest }
+    prev
   );
 
   if (result.changed) {
@@ -196,6 +223,7 @@ async function handleSync(request, url, subdomain, env) {
     subdomain,
     syncedAt: result.site?.syncedAt || null,
     fileCount: result.fileCount,
+    gambarCount: result.gambarCount ?? 0,
     changedCount: result.downloaded,
     changed: result.changed,
     purgedCount,
@@ -234,10 +262,19 @@ export default {
 
     // 1. On-Demand Sync endpoint
     if (url.pathname === "/sync" || url.pathname === "/sync/") {
+      const wantsJsonErr =
+        request.method === "POST" ||
+        (request.headers.get("Accept") || "").includes("application/json");
       try {
         return await handleSync(request, url, subdomain, env);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
+        const raw = err instanceof Error ? err.message : String(err);
+        const msg = /\(403\)|\(429\)/.test(raw)
+          ? `${raw} — kuota Google Drive sedang penuh; tunggu 1-2 menit lalu Sync lagi.`
+          : raw;
+        if (wantsJsonErr) {
+          return Response.json({ ok: false, error: msg }, { status: 500 });
+        }
         return htmlResponse(
           renderSyncPage({ subdomain, status: "error", message: msg, result: null }),
           500
@@ -248,7 +285,7 @@ export default {
     // 2. Cek Edge Cache + KV untuk halaman materi/pelajaran/beranda
     if (request.method === "GET" || request.method === "HEAD") {
       const cache = getEdgeCache(env);
-      const cacheKey = new Request(`${url.origin}${url.pathname}`);
+      const cacheKey = pageCacheKey(url.origin, url.pathname);
 
       if (cache) {
         const cached = await cache.match(cacheKey);
@@ -257,6 +294,47 @@ export default {
           hitHeaders.set("X-Cache", "HIT");
           return new Response(cached.body, { status: cached.status, headers: hitHeaders });
         }
+      }
+
+      // 2b. Proxy gambar dari folder Drive (manifest gambar tersimpan di synced:<sub>)
+      if (url.pathname.startsWith("/gambar/")) {
+        const nama = decodeURIComponent(url.pathname.slice("/gambar/".length));
+        const manifest = env.MATERI_KV ? await env.MATERI_KV.get(`synced:${subdomain}`, "json") : null;
+        const info = manifest?.gambar?.[nama];
+
+        if (info && env.GOOGLE_DRIVE_API_KEY) {
+          try {
+            const mediaRes = await fetch(
+              `${DRIVE_FILES_API}/${encodeURIComponent(info.id)}?alt=media&key=${encodeURIComponent(env.GOOGLE_DRIVE_API_KEY)}`
+            );
+            if (mediaRes.ok && mediaRes.body) {
+              const imgRes = new Response(mediaRes.body, {
+                status: 200,
+                headers: {
+                  "Content-Type": mediaRes.headers.get("content-type") || mimeGambar(nama),
+                  "Cache-Control": "public, max-age=86400",
+                  "X-Served-By": "subdomain-materi-router-gambar",
+                },
+              });
+              if (cache) {
+                const putPromise = cache.put(cacheKey, imgRes.clone());
+                if (ctx && typeof ctx.waitUntil === "function") {
+                  ctx.waitUntil(putPromise);
+                } else {
+                  await putPromise;
+                }
+              }
+              return imgRes;
+            }
+          } catch {
+            // Drive gagal -> jatuh ke 404 di bawah
+          }
+        }
+
+        return new Response("Gambar tidak ditemukan", {
+          status: 404,
+          headers: { "X-Served-By": "subdomain-materi-router" },
+        });
       }
 
       if (env.MATERI_KV) {

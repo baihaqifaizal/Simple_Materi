@@ -71,7 +71,14 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
     ) {
       settingsParsed = prevSettings.parsed;
     } else {
-      settingsParsed = JSON.parse(await downloadFileText(settingsFile.id, apiKey));
+      const raw = await downloadFileText(settingsFile.id, apiKey);
+      try {
+        settingsParsed = JSON.parse(raw);
+      } catch (e) {
+        throw new Error(
+          `settings.json di folder Drive bukan JSON valid: ${e instanceof Error ? e.message : String(e)}`
+        );
+      }
       settingsChanged = true;
     }
   } else {
@@ -114,7 +121,34 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
     }
   }
 
-  const changed = settingsChanged || downloaded.length > 0 || deletedCount > 0;
+  // --- folder gambar/: daftar file untuk proxy /gambar/ ---
+  const prevGambar = prevManifest?.gambar || {};
+  let manifestGambar = prevGambar;
+  let gambarChanged = false;
+  const gambarFolder = rootFiles.find(
+    (f) => f.mimeType === "application/vnd.google-apps.folder" && f.name.toLowerCase() === "gambar"
+  );
+
+  if (gambarFolder) {
+    try {
+      const gambarFiles = await listFolderFiles(gambarFolder.id, apiKey);
+      const fresh = {};
+      for (const f of gambarFiles) {
+        if (f.mimeType === "application/vnd.google-apps.folder") continue;
+        fresh[f.name] = { id: f.id, modifiedTime: f.modifiedTime };
+      }
+      gambarChanged = JSON.stringify(prevGambar) !== JSON.stringify(fresh);
+      manifestGambar = fresh;
+    } catch {
+      // List gambar gagal (mis. kuota): pertahankan manifest lama, sync tetap jalan
+    }
+  } else if (Object.keys(prevGambar).length > 0) {
+    // Folder gambar dihapus dari Drive
+    manifestGambar = {};
+    gambarChanged = true;
+  }
+
+  const changed = settingsChanged || downloaded.length > 0 || deletedCount > 0 || gambarChanged;
   const syncedAt = changed ? new Date().toISOString() : prevSite?.syncedAt || new Date().toISOString();
 
   const referenced = new Set();
@@ -193,6 +227,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
       ? { id: settingsFile.id, modifiedTime: settingsFile.modifiedTime, parsed: settingsParsed }
       : null,
     files: manifestFiles,
+    gambar: manifestGambar,
   };
 
   return {
@@ -200,6 +235,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
     downloaded: downloaded.length + (settingsChanged && settingsFile ? 1 : 0),
     deletedCount,
     fileCount: Object.keys(manifestFiles).length,
+    gambarCount: Object.keys(manifestGambar).length,
     site,
     manifest,
   };
