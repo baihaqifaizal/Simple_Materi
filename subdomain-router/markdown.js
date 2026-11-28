@@ -120,10 +120,20 @@ const TAG_TOKEN_SPLIT = /(<\/?[A-Za-z][^<>]*>)/g;
 const BLOCK_TAG_RE =
   /^<\/?(?:div|p|table|thead|tbody|tr|ul|ol|li|blockquote|pre|h[1-6]|hr|details|summary|figure|figcaption|iframe|video|audio|center)\b/i;
 
+// Escape gaya marked: & hanya bila BELUM berbentuk entitas (hindari escape ganda
+// pada HTML hasil preprocessor), lalu < > "
+function escapeHtmlMarked(teks) {
+  return String(teks || "")
+    .replace(/&(?!(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);)/g, "&" + "amp;")
+    .replace(/</g, "&" + "lt;")
+    .replace(/>/g, "&" + "gt;")
+    .replace(/"/g, "&" + "quot;");
+}
+
 function escapeHtmlRawHtml(text) {
   return String(text || "")
     .split(TAG_TOKEN_SPLIT)
-    .map((bagian, i) => (i % 2 === 1 ? bagian : escapeHtml(bagian)))
+    .map((bagian, i) => (i % 2 === 1 ? bagian : escapeHtmlMarked(bagian)))
     .join("");
 }
 
@@ -136,22 +146,28 @@ function renderInline(text) {
     const src = url.startsWith("gambar/") ? `/gambar/${url.slice(7)}` : url;
     return `<img src="${src}" alt="${alt}" loading="lazy" />`;
   });
-  // Links [text](url)
+  // Links [text](url) — SEMUA target _blank (renderer marked kustom lib/content.ts:9-11)
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
-    const isInternal = href.startsWith("/") || href.startsWith("#");
-    const targetAttr = isInternal ? "" : ' target="_blank" rel="noopener noreferrer"';
-    return `<a href="${href}"${targetAttr}>${label}</a>`;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   });
   // Bold, italic & strikethrough
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
   out = out.replace(/~~([^~]+)~~/g, "<del>$1</del>");
-  // Autolink URL telanjang (GFM) — paling akhir; URL setelah `"` (href existing) tidak kena
-  out = out.replace(
-    /(^|[>\s(])(https?:\/\/[^\s<>"]+)/g,
-    (_m, awal, url) => `${awal}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
-  );
+  // Autolink URL telanjang (GFM) — paling akhir; URL setelah `"` (href existing) tidak kena.
+  // Backpedal marked: tanda baca akhir & kurung tutup tak seimbang bukan bagian URL.
+  out = out.replace(/(^|[>\s(])(https?:\/\/[^\s<>"]+)/g, (_m, awal, url) => {
+    let href = url.replace(/[.,;:!?]+$/, "");
+    while (
+      href.endsWith(")") &&
+      (href.match(/\(/g) || []).length < (href.match(/\)/g) || []).length
+    ) {
+      href = href.slice(0, -1);
+    }
+    const sisa = url.slice(href.length);
+    return `${awal}<a href="${href}" target="_blank" rel="noopener noreferrer">${href}</a>${sisa}`;
+  });
   return out;
 }
 
@@ -384,12 +400,14 @@ export function markdownToHtml(rawContent, { gambar = [] } = {}) {
     return unit;
   };
 
-  // Item list baru: buka sublist bila lebih dalam, tutup level/item bila selevel (paritas marked)
-  const bukaItem = (tag, indent, konten) => {
+  // Item list baru: buka sublist bila lebih dalam, tutup level/item bila selevel (paritas marked).
+  // nomorAwal ≠ 0 → <ol start="n"> (CommonMark: nomor item pertama, paritas marked).
+  const bukaItem = (tag, indent, konten, nomorAwal = 0) => {
+    const atributAwal = tag === "ol" && nomorAwal !== 1 ? ` start="${nomorAwal || 1}"` : "";
     let top = listStack[listStack.length - 1];
     if (!top || indent > top.indent) {
       listStack.push({ tag, indent });
-      out.push(`<${tag}>`);
+      out.push(`<${tag}${atributAwal}>`);
     } else {
       while (listStack.length && listStack[listStack.length - 1].indent > indent) {
         if (liTerbuka) {
@@ -408,11 +426,11 @@ export function markdownToHtml(rawContent, { gambar = [] } = {}) {
         if (top.tag !== tag) {
           out.push(`</${listStack.pop().tag}>`);
           listStack.push({ tag, indent });
-          out.push(`<${tag}>`);
+          out.push(`<${tag}${atributAwal}>`);
         }
       } else {
         listStack.push({ tag, indent });
-        out.push(`<${tag}>`);
+        out.push(`<${tag}${atributAwal}>`);
       }
     }
     out.push(`<li>${barisList(konten)}`);
@@ -497,10 +515,21 @@ export function markdownToHtml(rawContent, { gambar = [] } = {}) {
 
     // Unordered / ordered list — bersarang berdasarkan indentasi (paritas marked)
     const ulMatch = line.match(/^(\s*)[-*+]\s+(.+)$/);
-    const olMatch = ulMatch ? null : line.match(/^(\s*)\d+\.\s+(.+)$/);
+    const olMatch = ulMatch ? null : line.match(/^(\s*)(\d+)\.\s+(.+)$/);
     if (ulMatch || olMatch) {
       const m = ulMatch || olMatch;
-      bukaItem(ulMatch ? "ul" : "ol", hitungIndent(m[1]), m[2]);
+      bukaItem(
+        ulMatch ? "ul" : "ol",
+        hitungIndent(m[1]),
+        ulMatch ? m[2] : m[3],
+        olMatch ? parseInt(olMatch[2], 10) : 0
+      );
+      continue;
+    }
+
+    // Span tab-indent setelah item list = lanjutan malas DI DALAM <li> terbuka (paritas marked)
+    if (liTerbuka && /^\s*<span class="materi-tab-indent/.test(line)) {
+      out.push(renderInline(line.trim()));
       continue;
     }
 

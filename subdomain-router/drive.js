@@ -11,6 +11,11 @@ import { resolveGeminiImagesInHtml } from "./gemini.js";
 const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
 const MD_SUBFOLDERS = ["md", "materi"];
 
+// Naikkan setiap renderer (markdown.js/render.js) berubah bentuk output-nya:
+// manifest lama tanpa nomor ini memicu unduh + render ulang PENUH pada sync
+// berikutnya, sehingga HTML yang tersimpan di KV ikut terbarui tanpa aksi manual.
+const RENDERER_VERSION = 2;
+
 async function listFolderFiles(folderId, apiKey) {
   const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
   const fields = encodeURIComponent("files(id,name,mimeType,modifiedTime)");
@@ -93,13 +98,15 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
   const prevFiles = prevManifest?.files || {};
   const manifestFiles = {};
   const toDownload = [];
+  // Manifest dari renderer lama → semua file dianggap berubah (render ulang penuh)
+  const penuhUlang = prevManifest ? prevManifest.rendererVersion !== RENDERER_VERSION : false;
   for (const f of allFiles) {
     if (f.mimeType === "application/vnd.google-apps.folder") continue;
     const name = f.name.toLowerCase();
     if (name === "settings.json" || !name.endsWith(".md")) continue;
     manifestFiles[f.name] = { id: f.id, modifiedTime: f.modifiedTime };
     const p = prevFiles[f.name];
-    if (!p || p.id !== f.id || p.modifiedTime !== f.modifiedTime) toDownload.push(f);
+    if (penuhUlang || !p || p.id !== f.id || p.modifiedTime !== f.modifiedTime) toDownload.push(f);
   }
 
   const downloaded = await Promise.all(
@@ -229,6 +236,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
     : prevSite;
 
   const manifest = {
+    rendererVersion: RENDERER_VERSION,
     settings: settingsFile
       ? { id: settingsFile.id, modifiedTime: settingsFile.modifiedTime, parsed: settingsParsed }
       : null,

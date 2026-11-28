@@ -540,6 +540,36 @@ describe("subdomain-router incremental sync", () => {
     const site2 = await kv.get("site:boy", "json");
     expect(site2.materiBySlug["seni-opera"].html).toContain("gemini.google.com/share/matixxx");
   });
+
+  it("sync: manifest lama tanpa rendererVersion memicu unduh & render ulang penuh", async () => {
+    const kv = createMemoryKV({
+      "config:boy": JSON.stringify({ driveFolderId: "folder-123" }),
+      "synced:boy": JSON.stringify({
+        settings: { id: "f-set", modifiedTime: "2026-11-28T00:00:00Z", parsed: SETTINGS },
+        files: { "1_seni-opera.md": { id: "f-md1", modifiedTime: "2026-11-28T00:00:00Z" } },
+        gambar: {},
+      }),
+      "site:boy": JSON.stringify({
+        syncedAt: "lama",
+        settings: {},
+        pelajaran: [],
+        materiBySlug: { "seni-opera": { slug: "seni-opera", judul: "Opera", html: "<p>HTML LAMA</p>" } },
+      }),
+    });
+    let unduhMd = 0;
+    const { env } = createDriveEnv(kv, createMemoryCache(), {
+      list: () => ROOT_FILES,
+      file: (id) => {
+        if (id === "f-md1") unduhMd += 1;
+        return id === "f-set" ? JSON.stringify(SETTINGS) : "# Opera\n\nIsi baru hasil render ulang";
+      },
+    });
+    const hasil = await sync(env);
+    expect(hasil.changed).toBe(true);
+    expect(unduhMd).toBe(1);
+    const site = await kv.get("site:boy", "json");
+    expect(site.materiBySlug["seni-opera"].html).toContain("Isi baru hasil render ulang");
+  });
 });
 
 describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => {
@@ -635,12 +665,15 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect((html.match(/<ul>/g) || []).length).toBe(1);
   });
 
-  it("markdownToHtml: tab-indent Obsidian di antara item list tidak merusak item", () => {
+  it("markdownToHtml: tab-indent Obsidian = lanjutan malas di dalam <li> terbuka (paritas marked)", () => {
     const html = markdownToHtml("- a\n\tisi tab\n  - anak\n- b").replace(/\n/g, "");
-    expect(html).toContain('<span class="materi-tab-indent lvl-1">isi tab</span>');
-    expect(html).toContain("<li>a</li>");
-    expect(html).toContain("<li>anak</li>");
-    expect(html).toContain("<li>b</li>");
+    expect(html).toBe(
+      '<ul><li>a<span class="materi-tab-indent lvl-1">isi tab</span><ul><li>anak</li></ul></li><li>b</li></ul>'
+    );
+    const datar = markdownToHtml("- poin satu\n\tisi menjorok\n- poin dua").replace(/\n/g, "");
+    expect(datar).toBe(
+      '<ul><li>poin satu<span class="materi-tab-indent lvl-1">isi menjorok</span></li><li>poin dua</li></ul>'
+    );
   });
 
   it("markdownToHtml: !nama.ext lokal jadi /gambar/..., fallback ekstensi, tidak ketemu = teks", () => {
@@ -702,6 +735,43 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect(mat).toMatch(/<article class="prose anim-fadein">/);
     expect(SITE_CSS).toContain(".materi-tab-indent {");
     expect(SITE_CSS).toContain(".badge-kelas-x");
+  });
+
+  it("markdownToHtml: & dalam caption figure di dalam li tidak di-escape ganda", () => {
+    const html = markdownToHtml("- !https://x/a.png Ket & Soal").replace(/\n/g, "");
+    const satuEscape = "<figcaption>Ket &" + "amp; Soal</figcaption>";
+    expect(html).toContain(satuEscape);
+    expect(html).not.toContain("&" + "amp;amp;");
+  });
+
+  it("markdownToHtml: autolink backpedal tanda baca akhir & kurung tak seimbang", () => {
+    expect(markdownToHtml("Buka https://contoh.id/xa.")).toContain(
+      '<a href="https://contoh.id/xa" target="_blank" rel="noopener noreferrer">https://contoh.id/xa</a>.'
+    );
+    expect(markdownToHtml("Lihat https://id.wikipedia.org/wiki/Batu_(mineral) ya.")).toContain(
+      'href="https://id.wikipedia.org/wiki/Batu_(mineral)"'
+    );
+    expect(markdownToHtml("Kirim ke https://contoh.id/x).")).toContain(
+      '<a href="https://contoh.id/x" target="_blank" rel="noopener noreferrer">https://contoh.id/x</a>).'
+    );
+  });
+
+  it("markdownToHtml: <ol start> dari nomor item pertama, juga di sublist (paritas marked)", () => {
+    expect(markdownToHtml("teks\n\n4. empat\n5. lima")).toContain('<ol start="4">');
+    expect(markdownToHtml("1. satu\n2. dua")).toContain("<ol>");
+    expect(markdownToHtml("- a\n  3. x\n- b")).toContain('<ol start="3">');
+  });
+
+  it("markdownToHtml: semua link [teks](url) target _blank (paritas content.ts:9-11)", () => {
+    expect(markdownToHtml("Lihat [beranda](/pelajaran/x/) ya")).toContain(
+      '<a href="/pelajaran/x/" target="_blank" rel="noopener noreferrer">beranda</a>'
+    );
+  });
+
+  it("SITE_CSS: varian dark tiap tema menyertakan --primary-foreground (paritas globals.css)", () => {
+    expect(SITE_CSS).toContain('.dark[data-tema="hijau"] { --primary: #10b981; --primary-foreground: #121212; --ring: #10b981; }');
+    expect(SITE_CSS).toContain('.dark[data-tema="kuning"] { --primary: #fbbf24; --primary-foreground: #121212; --ring: #fbbf24; }');
+    expect(SITE_CSS).toContain('.dark[data-tema="biru"] { --primary: #3b82f6; --primary-foreground: #ffffff; --ring: #3b82f6; }');
   });
 
   it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {

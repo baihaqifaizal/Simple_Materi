@@ -33,17 +33,17 @@ ${FONT_CSS}
 }
 /* Tema warna dinamis (data-tema) — default biru seperti situs lama */
 [data-tema="biru"] { --primary: #2563eb; --primary-foreground: #ffffff; --ring: #2563eb; }
-.dark[data-tema="biru"] { --primary: #3b82f6; --ring: #3b82f6; }
+.dark[data-tema="biru"] { --primary: #3b82f6; --primary-foreground: #ffffff; --ring: #3b82f6; }
 [data-tema="merah"] { --primary: #e11d48; --primary-foreground: #ffffff; --ring: #e11d48; }
-.dark[data-tema="merah"] { --primary: #f43f5e; --ring: #f43f5e; }
+.dark[data-tema="merah"] { --primary: #f43f5e; --primary-foreground: #ffffff; --ring: #f43f5e; }
 [data-tema="kuning"] { --primary: #f59e0b; --primary-foreground: #121212; --ring: #f59e0b; }
-.dark[data-tema="kuning"] { --primary: #fbbf24; --ring: #fbbf24; }
+.dark[data-tema="kuning"] { --primary: #fbbf24; --primary-foreground: #121212; --ring: #fbbf24; }
 [data-tema="hijau"] { --primary: #059669; --primary-foreground: #ffffff; --ring: #059669; }
-.dark[data-tema="hijau"] { --primary: #10b981; --ring: #10b981; }
+.dark[data-tema="hijau"] { --primary: #10b981; --primary-foreground: #121212; --ring: #10b981; }
 [data-tema="ungu"] { --primary: #7c3aed; --primary-foreground: #ffffff; --ring: #7c3aed; }
-.dark[data-tema="ungu"] { --primary: #8b5cf6; --ring: #8b5cf6; }
+.dark[data-tema="ungu"] { --primary: #8b5cf6; --primary-foreground: #ffffff; --ring: #8b5cf6; }
 [data-tema="jingga"] { --primary: #ea580c; --primary-foreground: #ffffff; --ring: #ea580c; }
-.dark[data-tema="jingga"] { --primary: #f97316; --ring: #f97316; }
+.dark[data-tema="jingga"] { --primary: #f97316; --primary-foreground: #ffffff; --ring: #f97316; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; font-size: 16px; }
