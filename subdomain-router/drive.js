@@ -6,6 +6,7 @@
  */
 
 import { extractTitle, fileToSlug, markdownToHtml, parseFrontmatter, slugify } from "./markdown.js";
+import { resolveGeminiImagesInHtml } from "./gemini.js";
 
 const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
 const MD_SUBFOLDERS = ["md", "materi"];
@@ -176,7 +177,9 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
           pelajaranJudul: p.judul,
           pelajaranSlug: pelSlug,
           modifiedTime: fresh.modifiedTime,
-          html: markdownToHtml(content, { gambar: Object.keys(manifestGambar) }),
+          html: await resolveGeminiImagesInHtml(
+            markdownToHtml(content, { gambar: Object.keys(manifestGambar) })
+          ),
         };
       }
 
@@ -208,7 +211,9 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
       pelajaranJudul: "",
       pelajaranSlug: "",
       modifiedTime: d.modifiedTime,
-      html: markdownToHtml(content, { gambar: Object.keys(manifestGambar) }),
+      html: await resolveGeminiImagesInHtml(
+        markdownToHtml(content, { gambar: Object.keys(manifestGambar) })
+      ),
     };
   }
 

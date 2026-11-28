@@ -500,6 +500,46 @@ describe("subdomain-router incremental sync", () => {
     const site = await kv.get("site:boy", "json");
     expect(site.materiBySlug["seni-opera"].html).toContain("Isi dari subfolder materi");
   });
+
+  it("sync: img src tautan share Gemini diganti URL og:image; gagal fetch tetap sync sukses", async () => {
+    const kv = createMemoryKV({ "config:boy": JSON.stringify({ driveFolderId: "folder-123" }) });
+    const fetchMock = vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes("files?q=")) return new Response(JSON.stringify({ files: ROOT_FILES }), { status: 200 });
+      if (u.includes("/f-set?")) return new Response(JSON.stringify(SETTINGS), { status: 200 });
+      if (u.includes("/f-md1?")) {
+        return new Response("!https://gemini.google.com/share/abc123", { status: 200 });
+      }
+      if (u.includes("gemini.google.com")) {
+        return new Response('<meta property="og:image" content="https://lh3.googleusercontent.com/gambar-xyz" />', { status: 200 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const env = { SYNC_TOKEN: "rahasia", GOOGLE_DRIVE_API_KEY: "api-key", MATERI_KV: kv, __mockCache: createMemoryCache() };
+    const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/sync?token=rahasia", { method: "POST" }), env);
+    expect(res.status).toBe(200);
+    const site = await kv.get("site:boy", "json");
+    expect(site.materiBySlug["seni-opera"].html).toContain('src="https://lh3.googleusercontent.com/gambar-xyz"');
+
+    // gagal fetch: src asli dipertahankan, sync tetap 200 (modifiedTime f-md1 diubah agar file diunduh ulang)
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes("files?q=")) {
+        return new Response(JSON.stringify({
+          files: ROOT_FILES.map((f) => (f.id === "f-md1" ? { ...f, modifiedTime: "2026-11-28T09:00:00Z" } : f)),
+        }), { status: 200 });
+      }
+      if (u.includes("/f-set?")) return new Response(JSON.stringify(SETTINGS), { status: 200 });
+      if (u.includes("/f-md1?")) return new Response("!https://gemini.google.com/share/matixxx", { status: 200 });
+      return new Response("boom", { status: 500 });
+    }));
+    const env2 = { SYNC_TOKEN: "rahasia", GOOGLE_DRIVE_API_KEY: "api-key", MATERI_KV: kv, __mockCache: createMemoryCache() };
+    const res2 = await worker.fetch(new Request("https://boy.manurhidma.my.id/sync?token=rahasia", { method: "POST" }), env2);
+    expect(res2.status).toBe(200);
+    const site2 = await kv.get("site:boy", "json");
+    expect(site2.materiBySlug["seni-opera"].html).toContain("gemini.google.com/share/matixxx");
+  });
 });
 
 describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => {

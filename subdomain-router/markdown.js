@@ -3,6 +3,8 @@
  * Matches Simple_Materi's slugify(), H1 collapsible <details>, and H2-H6 heading IDs.
  */
 
+import { isGeminiShareUrl } from "./gemini.js";
+
 export function slugify(text) {
   return String(text || "")
     .toLowerCase()
@@ -304,7 +306,7 @@ export function preprocessGambar(isi) {
       if (ket) {
         return `${awalan}<figure class="materi-gambar"><img src="${src}" alt="${escapeHtml(ket)}" loading="lazy" /><figcaption>${escapeHtml(ket)}</figcaption></figure>`;
       }
-      const alt = /gemini\.google/i.test(tautan) ? "Gambar Gemini" : "Gambar";
+      const alt = isGeminiShareUrl(tautan) ? "Gambar Gemini" : "Gambar";
       return `${awalan}<img src="${src}" alt="${alt}" loading="lazy" />`;
     }
   );
