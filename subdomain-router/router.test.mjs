@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import worker from "./index.js";
-import { markdownToHtml, postProcessMateriHtml, slugify, fileToSlug } from "./markdown.js";
-import { renderHomePage, renderMateriPage } from "./render.js";
+import { markdownToHtml, postProcessMateriHtml, slugify, fileToSlug, ringkasanDariDokumen } from "./markdown.js";
+import { renderHomePage, renderMateriPage, renderPelajaranPage } from "./render.js";
 
 function createMemoryKV(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -653,6 +653,28 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect(html).toContain("<li><img src=\"/gambar/abacus.jpg\"");
     const urlLuar = markdownToHtml("!https://cdn.contoh.com/a.png", { gambar });
     expect(urlLuar).toContain('src="https://cdn.contoh.com/a.png"');
+  });
+
+  it("meta per halaman: desc pelajaran & materi dari data masing-masing; home deskripsi polos", () => {
+    const hp = renderHomePage(SITE);
+    expect(hp).toMatch(/<meta name="description" content="Portal pelajaran\. Kunjungi https:\/\/contoh\.id ya" \/>/);
+    const pl = renderPelajaranPage(SITE, SITE.pelajaran[0]);
+    expect(pl).toContain('content="Daftar materi untuk Seni XII"');
+    expect(pl).toContain("<title>Seni XII — Materi Pelajaran</title>");
+    const mat = renderMateriPage(SITE, { ...SITE.materiBySlug["seni-opera"], ringkasan: "Ringkasan opera." });
+    expect(mat).toContain('content="Ringkasan opera."');
+  });
+
+  it("sync: ringkasan tanpa frontmatter diisi paragraf pertama (potong 160)", async () => {
+    const kv = createMemoryKV({ "config:boy": JSON.stringify({ driveFolderId: "folder-123" }) });
+    const { env } = createDriveEnv(kv, createMemoryCache(), {
+      list: () => ROOT_FILES,
+      file: (id) => (id === "f-set" ? JSON.stringify(SETTINGS) : "# Opera\n\nParagraf pembuka materi ini menjelaskan sesuatu yang cukup panjang untuk diuji."),
+    });
+    await sync(env);
+    const site = await kv.get("site:boy", "json");
+    expect(site.materiBySlug["seni-opera"].ringkasan).toBe("Paragraf pembuka materi ini menjelaskan sesuatu yang cukup panjang untuk diuji.");
+    expect(ringkasanDariDokumen("a".repeat(200))).toBe("a".repeat(157) + "...");
   });
 
   it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {

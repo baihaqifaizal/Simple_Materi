@@ -5,7 +5,7 @@
  * since the previous sync (manifest stored separately in KV).
  */
 
-import { extractTitle, fileToSlug, markdownToHtml, parseFrontmatter, slugify } from "./markdown.js";
+import { extractTitle, fileToSlug, markdownToHtml, parseFrontmatter, ringkasanDariDokumen, slugify } from "./markdown.js";
 import { resolveGeminiImagesInHtml } from "./gemini.js";
 
 const DRIVE_API = "https://www.googleapis.com/drive/v3/files";
@@ -173,7 +173,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
           judul: m.judulMateri || judulMd,
           judulMd,
           tanggal: data.tanggal || "",
-          ringkasan: data.ringkasan || "",
+          ringkasan: data.ringkasan || ringkasanDariDokumen(content),
           pelajaranJudul: p.judul,
           pelajaranSlug: pelSlug,
           modifiedTime: fresh.modifiedTime,
@@ -207,7 +207,7 @@ export async function fetchDriveFolderData(folderId, apiKey, fallbackSettings = 
       judul: judulMd,
       judulMd,
       tanggal: data.tanggal || "",
-      ringkasan: data.ringkasan || "",
+      ringkasan: data.ringkasan || ringkasanDariDokumen(content),
       pelajaranJudul: "",
       pelajaranSlug: "",
       modifiedTime: d.modifiedTime,

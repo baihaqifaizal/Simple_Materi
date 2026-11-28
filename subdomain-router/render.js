@@ -441,7 +441,7 @@ function backButton(href, label) {
     </div>`;
 }
 
-function layoutHtml({ title, site, bodyHtml, narrow = false }) {
+function layoutHtml({ title, description = "", site, bodyHtml, narrow = false }) {
   const settings = site?.settings || {};
   return `<!DOCTYPE html>
 <html lang="id" data-tema="${temaValid(settings.temaWarna)}">
@@ -449,7 +449,7 @@ function layoutHtml({ title, site, bodyHtml, narrow = false }) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeAttr(settings.deskripsi || `Portal materi ${settings.namaGuru || "guru"} MA Nurul Hidayah Majalangu`)}" />
+<meta name="description" content="${escapeAttr(description || "")}" />
 <style>${SITE_CSS}</style>
 ${NOFLASH_SCRIPT}
 </head>
@@ -510,6 +510,7 @@ export function renderHomePage(site) {
 
   return layoutHtml({
     title: settings.judulSitus || settings.namaGuru || "Materi",
+    description: settings.deskripsi || "",
     site,
     bodyHtml: `
     <section class="banner anim-fadein">
@@ -569,6 +570,7 @@ export function renderPelajaranPage(site, pel) {
 
   return layoutHtml({
     title: `${pel.judul} — Materi Pelajaran`,
+    description: `Daftar materi untuk ${pel.judul}`,
     site,
     bodyHtml: `
     ${backButton("/", "Kembali ke halaman utama")}
@@ -597,6 +599,7 @@ export function renderMateriPage(site, materi) {
 
   return layoutHtml({
     title: materi.judul || "Materi",
+    description: materi.ringkasan || "",
     site,
     narrow: true,
     bodyHtml: `

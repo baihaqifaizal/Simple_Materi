@@ -50,6 +50,17 @@ export function extractTitle(content, fallbackSlug) {
   return fallbackSlug;
 }
 
+/** Ringkasan = paragraf pertama non-heading non-gambar, polos, maks 160 kar (paritas lib/content.ts). */
+export function ringkasanDariDokumen(isi) {
+  const paragraf = String(isi || "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p && !/^#\s+/.test(p) && !p.startsWith("!["));
+  const pertama = paragraf[0] ?? "";
+  const polos = pertama.replace(/\*\*|__|`/g, "").replace(/\n/, " ");
+  return polos.length > 160 ? polos.slice(0, 157) + "..." : polos;
+}
+
 /** Heading H1 pertama = judul halaman; jangan dobel di isi (paritas lib/content.ts). */
 function pangkasHeadingPertama(isi) {
   const baris = String(isi || "").split("\n");
