@@ -126,6 +126,14 @@ function htmlResponse(html, status = 200, extraHeaders = {}) {
   });
 }
 
+/** 404 sederhana milik router: selalu no-store agar begitu guru sync, pengunjung langsung melihat situs. */
+function notFoundResponse(subdomain) {
+  return htmlResponse(render404Page(subdomain), 404, {
+    "X-Served-By": "subdomain-materi-router-404",
+    "Cache-Control": "no-store",
+  });
+}
+
 async function handleSync(request, url, subdomain, env) {
   const wantsJson =
     request.method === "POST" || (request.headers.get("Accept") || "").includes("application/json");
@@ -374,9 +382,7 @@ export default {
 
           // Site tersinkron tapi path tidak dikenal: 404 sederhana milik
           // router, tanpa fallback Pages.
-          return htmlResponse(render404Page(subdomain), 404, {
-            "X-Served-By": "subdomain-materi-router-404",
-          });
+          return notFoundResponse(subdomain);
         }
       }
     }
@@ -398,12 +404,9 @@ export default {
     const response = await fetch(newRequest);
 
     // 404 dari Pages (guru belum sync / folder tak ada) diganti halaman 404
-    // sederhana milik router. Tidak di-cache agar begitu guru sync, pengunjung
-    // langsung melihat situs.
+    // sederhana milik router.
     if (response.status === 404) {
-      return htmlResponse(render404Page(subdomain), 404, {
-        "X-Served-By": "subdomain-materi-router-404",
-      });
+      return notFoundResponse(subdomain);
     }
 
     const newHeaders = new Headers(response.headers);

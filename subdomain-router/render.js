@@ -657,7 +657,7 @@ export function render404Page(subdomain) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>404 - ${host}</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+${FONT_CSS}
 * { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem;
@@ -674,7 +674,7 @@ body {
 </head>
 <body>
   <main class="card">
-    <p class="kode">404</p>
+    <h1 class="kode">404</h1>
     <p class="pesan">Materi belum tersedia di alamat ini.</p>
     <p class="host">${host}</p>
   </main>

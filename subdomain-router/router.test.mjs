@@ -260,9 +260,12 @@ describe("subdomain-router markdown & sync", () => {
     const env = { MATERI_KV: kv, __mockCache: cache };
     const res = await worker.fetch(new Request("https://baru.manurhidma.my.id/"), env);
     expect(res.status).toBe(404);
+    expect(res.headers.get("X-Served-By")).toBe("subdomain-materi-router-404");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
     const html = await res.text();
     expect(html).toContain("Materi belum tersedia di alamat ini.");
     expect(html).toContain("baru.manurhidma.my.id");
+    expect(html).toContain('<h1 class="kode">404</h1>');
     expect(html).not.toContain("PAGES-NOT-FOUND");
     expect(cache._map.size).toBe(0);
   });
@@ -285,6 +288,8 @@ describe("subdomain-router markdown & sync", () => {
     const env = { MATERI_KV: kv };
     const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/tidak-ada"), env);
     expect(res.status).toBe(404);
+    expect(res.headers.get("X-Served-By")).toBe("subdomain-materi-router-404");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.text()).toContain("Materi belum tersedia di alamat ini.");
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -297,6 +302,8 @@ describe("subdomain-router markdown & sync", () => {
     const env = { MATERI_KV: kv };
     const res = await worker.fetch(new Request("https://boy.manurhidma.my.id/"), env);
     expect(res.status).toBe(200);
+    expect(res.headers.get("X-Served-By")).toBe("subdomain-materi-router-kv");
+    expect(await res.text()).not.toBe("PAGES-SITE");
   });
 });
 
