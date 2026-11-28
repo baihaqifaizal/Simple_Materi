@@ -14,7 +14,7 @@ const MD_SUBFOLDERS = ["md", "materi"];
 // Naikkan setiap renderer (markdown.js/render.js) berubah bentuk output-nya:
 // manifest lama tanpa nomor ini memicu unduh + render ulang PENUH pada sync
 // berikutnya, sehingga HTML yang tersimpan di KV ikut terbarui tanpa aksi manual.
-const RENDERER_VERSION = 2;
+const RENDERER_VERSION = 3;
 
 async function listFolderFiles(folderId, apiKey) {
   const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);

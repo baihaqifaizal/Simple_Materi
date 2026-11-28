@@ -28,7 +28,11 @@ export function escapeHtml(str) {
 }
 
 export function parseFrontmatter(raw) {
-  const text = String(raw || "");
+  // BOM (hasil upload tooling Windows) dan spasi/baris kosong awal tidak boleh
+  // menggagalkan deteksi --- (paritas gray-matter yang toleran keduanya).
+  let text = String(raw || "");
+  while (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  text = text.replace(/^[ \t\r\n]+/, "");
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) return { data: {}, content: text };
 

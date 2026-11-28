@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import worker, { CACHE_VERSION } from "./index.js";
-import { markdownToHtml, postProcessMateriHtml, slugify, fileToSlug, ringkasanDariDokumen } from "./markdown.js";
+import { markdownToHtml, parseFrontmatter, postProcessMateriHtml, slugify, fileToSlug, ringkasanDariDokumen } from "./markdown.js";
 import { renderHomePage, renderMateriPage, renderPelajaranPage, SITE_CSS } from "./render.js";
 
 function createMemoryKV(initial = {}) {
@@ -684,6 +684,15 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     const html = markdownToHtml("- a\n  1. satu\n  2. dua\n- b");
     expect(html.replace(/\n/g, "")).toContain("<li>a<ol><li>satu</li><li>dua</li></ol></li>");
     expect((html.match(/<ul>/g) || []).length).toBe(1);
+  });
+
+  it("parseFrontmatter: BOM dan spasi awal tidak merusak ekstraksi (paritas gray-matter)", () => {
+    const md = '---\njudul: "A"\ntanggal: "2026-01-01"\n---\n\nIsi';
+    const bom = String.fromCharCode(0xfeff);
+    expect(parseFrontmatter(md).data.judul).toBe("A");
+    expect(parseFrontmatter(bom + md).data.judul).toBe("A");
+    expect(parseFrontmatter(" \n" + md).data.judul).toBe("A");
+    expect(parseFrontmatter(bom + " \r\n" + md).content).toBe("\nIsi");
   });
 
   it("markdownToHtml: tab-indent Obsidian = lanjutan malas di dalam <li> terbuka (paritas marked)", () => {
