@@ -582,6 +582,27 @@ describe("port tampilan boy: render neubrutalism, youtube, proxy gambar", () => 
     expect(blok).toBe('<div class="catatan">halo</div>');
   });
 
+  it("markdownToHtml: list bersarang 2 spasi jadi ul di dalam li induk", () => {
+    const html = markdownToHtml("- induk\n  - anak\n- induk dua");
+    expect(html.replace(/\n/g, "")).toBe(
+      "<ul><li>induk<ul><li>anak</li></ul></li><li>induk dua</li></ul>"
+    );
+  });
+
+  it("markdownToHtml: campuran ol dalam ul dan penutupan level benar", () => {
+    const html = markdownToHtml("- a\n  1. satu\n  2. dua\n- b");
+    expect(html.replace(/\n/g, "")).toContain("<li>a<ol><li>satu</li><li>dua</li></ol></li>");
+    expect((html.match(/<ul>/g) || []).length).toBe(1);
+  });
+
+  it("markdownToHtml: tab-indent Obsidian di antara item list tidak merusak item", () => {
+    const html = markdownToHtml("- a\n\tisi tab\n  - anak\n- b").replace(/\n/g, "");
+    expect(html).toContain('<span class="materi-tab-indent lvl-1">isi tab</span>');
+    expect(html).toContain("<li>a</li>");
+    expect(html).toContain("<li>anak</li>");
+    expect(html).toContain("<li>b</li>");
+  });
+
   it("renderHomePage memakai desain neubrutalism: tema biru, toggle gelap, kartu kelas, foto profil", () => {
     const html = renderHomePage(SITE);
     expect(html).toContain('data-tema="biru"');

@@ -260,15 +260,18 @@ export function markdownToHtml(rawContent) {
   let inDetails = false;
   let inCode = false;
   let codeLines = [];
-  let listType = null;
+  let listStack = [];
+  let liTerbuka = false;
   let tableLines = [];
   let bqLines = [];
 
   const flushList = () => {
-    if (listType) {
-      out.push(`</${listType}>`);
-      listType = null;
+    if (!listStack.length) return;
+    if (liTerbuka) {
+      out.push("</li>");
+      liTerbuka = false;
     }
+    while (listStack.length) out.push(`</${listStack.pop().tag}>`);
   };
 
   const flushTable = () => {
@@ -296,6 +299,48 @@ export function markdownToHtml(rawContent) {
     if (cur.length) paras.push(cur);
     out.push(`<blockquote>${paras.map((p) => `<p>${p.join("\n")}</p>`).join("")}</blockquote>`);
     bqLines = [];
+  };
+
+  // Indentasi: 2 spasi = 1 satuan, 1 tab = 2 satuan
+  const hitungIndent = (whitespace) => {
+    let unit = 0;
+    for (const ch of whitespace) unit += ch === "\t" ? 2 : 1;
+    return unit;
+  };
+
+  // Item list baru: buka sublist bila lebih dalam, tutup level/item bila selevel (paritas marked)
+  const bukaItem = (tag, indent, konten) => {
+    let top = listStack[listStack.length - 1];
+    if (!top || indent > top.indent) {
+      listStack.push({ tag, indent });
+      out.push(`<${tag}>`);
+    } else {
+      while (listStack.length && listStack[listStack.length - 1].indent > indent) {
+        if (liTerbuka) {
+          out.push("</li>");
+        }
+        out.push(`</${listStack.pop().tag}>`);
+        // Level induk kembali menjadi item terbuka
+        liTerbuka = listStack.length > 0;
+      }
+      if (listStack.length) {
+        if (liTerbuka) {
+          out.push("</li>");
+          liTerbuka = false;
+        }
+        top = listStack[listStack.length - 1];
+        if (top.tag !== tag) {
+          out.push(`</${listStack.pop().tag}>`);
+          listStack.push({ tag, indent });
+          out.push(`<${tag}>`);
+        }
+      } else {
+        listStack.push({ tag, indent });
+        out.push(`<${tag}>`);
+      }
+    }
+    out.push(`<li>${barisList(konten)}`);
+    liTerbuka = true;
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -374,27 +419,12 @@ export function markdownToHtml(rawContent) {
       continue;
     }
 
-    // Unordered list
-    const ulMatch = line.match(/^\s*[-*+]\s+(.+)$/);
-    if (ulMatch) {
-      if (listType !== "ul") {
-        flushList();
-        listType = "ul";
-        out.push("<ul>");
-      }
-      out.push(`<li>${barisList(ulMatch[1])}</li>`);
-      continue;
-    }
-
-    // Ordered list
-    const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
-    if (olMatch) {
-      if (listType !== "ol") {
-        flushList();
-        listType = "ol";
-        out.push("<ol>");
-      }
-      out.push(`<li>${barisList(olMatch[1])}</li>`);
+    // Unordered / ordered list — bersarang berdasarkan indentasi (paritas marked)
+    const ulMatch = line.match(/^(\s*)[-*+]\s+(.+)$/);
+    const olMatch = ulMatch ? null : line.match(/^(\s*)\d+\.\s+(.+)$/);
+    if (ulMatch || olMatch) {
+      const m = ulMatch || olMatch;
+      bukaItem(ulMatch ? "ul" : "ol", hitungIndent(m[1]), m[2]);
       continue;
     }
 
@@ -407,7 +437,11 @@ export function markdownToHtml(rawContent) {
     // Embed mentah hasil preprocess lolos apa adanya (jangan dibungkus <p>)
     const trimmed = line.trim();
     if (/^<(?:div data-youtube="[A-Za-z0-9_-]+"|figure class="materi-gambar"|img )/.test(trimmed)) {
-      if (listType) {
+      if (listStack.length) {
+        if (liTerbuka) {
+          out.push("</li>");
+          liTerbuka = false;
+        }
         out.push(`<li>${trimmed}</li>`);
       } else {
         out.push(trimmed);
@@ -417,7 +451,11 @@ export function markdownToHtml(rawContent) {
 
     // HTML mentah (paritas marked): tag blok lolos langsung, tag inline dibungkus <p>
     if (/^<[A-Za-z]/.test(trimmed)) {
-      if (listType) {
+      if (listStack.length) {
+        if (liTerbuka) {
+          out.push("</li>");
+          liTerbuka = false;
+        }
         out.push(`<li>${trimmed}</li>`);
       } else if (BLOCK_TAG_RE.test(trimmed)) {
         out.push(trimmed);
