@@ -14,7 +14,7 @@ export function slugify(text) {
 
 export function fileToSlug(fileName) {
   const cleanName = String(fileName || "").replace(/\.md$/i, "");
-  return cleanName.replace(/^\d+_/, "");
+  return cleanName.replace(/^\d+[-_]/, "");
 }
 
 export function escapeHtml(str) {

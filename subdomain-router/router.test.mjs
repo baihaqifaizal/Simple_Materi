@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import worker from "./index.js";
-import { markdownToHtml, postProcessMateriHtml, slugify } from "./markdown.js";
+import { markdownToHtml, postProcessMateriHtml, slugify, fileToSlug } from "./markdown.js";
 import { renderHomePage, renderMateriPage } from "./render.js";
 
 function createMemoryKV(initial = {}) {
@@ -99,6 +99,12 @@ describe("subdomain-router markdown & sync", () => {
     expect(html).toContain('<details class="materi-toggle" id="1-ritme">');
     expect(html).toContain('<h2 id="13-opera"><strong>13. Opera</strong></h2>');
     expect(slugify("13. Opera")).toBe("13-opera");
+  });
+
+  it("fileToSlug membuang prefix angka dengan dash ATAU underscore (paritas engine lama)", () => {
+    expect(fileToSlug("1_xii_informatika.md")).toBe("xii_informatika");
+    expect(fileToSlug("1-xii_informatika.md")).toBe("xii_informatika");
+    expect(fileToSlug("12-sejarah-teknologi.md")).toBe("sejarah-teknologi");
   });
 
   it("GET /sync without token renders form", async () => {
